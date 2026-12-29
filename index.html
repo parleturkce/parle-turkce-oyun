@@ -1491,12 +1491,104 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
 #ttAnnounce{inset:0;left:0;right:0;top:0;padding:14px;box-sizing:border-box}
 #ttAnnounce.show{display:flex;align-items:center;justify-content:center}
 .ttAnnounceCard{width:min(94vw,470px);max-height:calc(100dvh - 28px)}
+
+/* SADE YAYIN PANELI */
+#ttPanel{padding:14px}
+#ttPanel h3{font-size:21px;margin-bottom:8px}
+.ttSimpleLabel{font-weight:1000;font-size:15px;margin:12px 0 6px;color:#ffe98a}
+.ttSimpleSmall{font-size:13px;color:#cfe0ff;margin-top:8px}
+.ttConnectRow{display:flex;gap:7px;align-items:stretch}
+.ttConnectRow input{flex:1;min-width:0;margin:0;padding:11px}
+.ttConnectRow .ttBtn{width:auto;margin:0;padding:11px 16px;white-space:nowrap}
+#ttStatus{padding:8px 11px;margin:7px 0 2px;font-size:14px}
+#ttPanel .ttBtn{padding:11px;margin:6px 0}
+.ttAnnounceGrid{gap:6px}
+.ttAnnounceGrid .ttBtn{margin:0;padding:10px 4px;font-size:15px}
+#ttPanel .ttRow .ttBtn{margin:0;padding:11px 4px}
+#ttLog{max-height:64px;font-size:13px;margin-top:8px}
+
+/* Sade panel tek ekrana sigsin */
+#ttPanel{max-height:calc(100dvh - 84px);padding:12px}
+body.live-mode #ttPanel{max-height:calc(100dvh - 24px)}
+.ttSimpleLabel{margin:9px 0 5px}
+#ttPanel .ttBtn{padding:10px;margin:5px 0}
+.ttAnnounceGrid .ttBtn{margin:0;padding:9px 4px}
+#ttPanel .ttRow .ttBtn{margin:0;padding:10px 4px}
+#ttStatus{padding:7px 11px}
+#ttLog{max-height:48px}
+@media(max-height:700px){
+ #ttPanel{padding:10px}
+ .ttSimpleLabel{margin:7px 0 4px;font-size:14px}
+ .ttAnnounceGrid .ttBtn{padding:7px 3px;font-size:14px}
+ #ttPanel .ttBtn{padding:8px;margin:4px 0}
+ #ttPanel .ttRow .ttBtn{margin:0;padding:8px 3px}
+ #ttLog{display:none}
+}
+
+@media(max-width:400px){
+ #ttPanel{padding:10px}
+ .ttSimpleLabel{margin:7px 0 4px;font-size:14px}
+ .ttAnnounceGrid .ttBtn{padding:8px 3px;font-size:14px}
+ #ttPanel .ttBtn{padding:9px;margin:4px 0}
+ #ttPanel .ttRow .ttBtn{margin:0;padding:9px 3px}
+ #ttLog{max-height:36px}
+}
+
+/* Yeni Soru dugmesi cift dilli, tasma yok */
+#ttNextQuestion{max-width:calc(100vw - 24px);padding:13px 20px;font-size:clamp(16px,4.6vw,19px);white-space:nowrap}
+
+/* Yeni soru sayaci: bilen varsa luks altin, bilen yoksa sade */
+.ttFirstCard.hasNextCounter{padding:16px}
+.ttFirstCard.hasNextCounter .ttFirstTitle{font-size:clamp(32px,6.5vw,52px);margin:4px 0 8px}
+.ttFirstCard.hasNextCounter .ttFirstRow{padding:7px 12px;margin:7px 0}
+.ttFirstCard.hasNextCounter .ttFirstAvatar.small{width:52px;height:52px;flex-basis:52px}
+.ttFirstCard.hasNextCounter .ttFirstRowRank{font-size:36px;min-width:78px}
+.ttFirstCard.hasNextCounter .ttFirstCta{margin-top:10px;padding:10px;font-size:clamp(19px,4.2vw,30px)}
+.ttFirstCard.hasNextCounter .ttFirstCtaFr{font-size:clamp(14px,3vw,20px)}
+.ttNextCounter{position:relative;overflow:hidden;margin-top:14px;padding:12px 14px 14px;border-radius:24px;text-align:left;box-shadow:0 16px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.65)}
+.ttNextCounter.plain{background:linear-gradient(135deg,#082f49,#0369a1 55%,#0891b2);border:2px solid #7dd3fc}
+.ttNextCounter.luxury{background:linear-gradient(120deg,#2b1600,#7c4a03 30%,#d99a16 48%,#ffe98a 52%,#b97a08 62%,#3a1e00);border:2.5px solid #ffe98a}
+.ttNextCounter.luxury::before{content:'✨';position:absolute;right:12px;top:5px;font-size:20px;z-index:2;animation:ttNextSparkle .8s ease-in-out infinite alternate}
+.ttNextCounter.luxury::after{content:'';position:absolute;inset:-40% auto -40% -30%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:ttNextShine 2.2s ease-in-out infinite}
+@keyframes ttNextSparkle{from{transform:scale(.85) rotate(-8deg);opacity:.65}to{transform:scale(1.2) rotate(8deg);opacity:1}}
+@keyframes ttNextShine{0%{left:-35%}55%,100%{left:115%}}
+.ttNextCounterMain{position:relative;z-index:1;display:flex;align-items:center;gap:14px}
+.ttNextCounterTexts{flex:1;min-width:0}
+.ttNextCounterLabel{font-size:clamp(19px,4.6vw,28px);line-height:1.08;font-weight:1000;letter-spacing:.4px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+.ttNextCounterLabel span{display:block;font-size:clamp(13px,3vw,17px);letter-spacing:1.2px;color:#fff7cc;margin-top:3px}
+.ttNextCounterSub{margin-top:5px;font-size:clamp(14px,3.2vw,18px);line-height:1.2;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.ttNextCounterNum{flex:0 0 auto;width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#4a2c00,#160b00 68%);border:3px solid #ffe98a;color:#ffd60a;font-size:40px;line-height:1;font-weight:1000;box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 0 18px rgba(255,214,10,.35)}
+.ttNextCounter.plain .ttNextCounterNum{background:radial-gradient(circle at 35% 30%,#0c4a6e,#082f49 70%);border-color:#bae6fd;color:#fff}
+.ttNextCounter.counting .ttNextCounterNum{animation:ttNextPulse 1s ease-in-out infinite}
+.ttNextCounterNum.tick{animation:ttNextTick .38s ease-out}
+@keyframes ttNextPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes ttNextTick{0%{transform:scale(1.28)}100%{transform:scale(1)}}
+.ttNextCounterBar{position:relative;z-index:1;height:9px;margin-top:11px;border-radius:99px;overflow:hidden;background:rgba(0,0,0,.38);box-shadow:inset 0 1px 3px rgba(0,0,0,.55)}
+.ttNextCounterBar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#fff7cc,#ffd60a,#ff8a00);transition:width .12s linear}
+.ttNextCounter.plain .ttNextCounterBar i{background:linear-gradient(90deg,#e0f2fe,#38bdf8,#22c55e)}
+@media(max-height:760px){
+ .ttFirstCard.hasNextCounter{padding:13px}
+ .ttFirstCard.hasNextCounter .ttFirstTitle{font-size:36px}
+ .ttFirstCard.hasNextCounter .ttFirstRow{padding:5px 10px;margin:5px 0}
+ .ttFirstCard.hasNextCounter .ttFirstAvatar.small{width:44px;height:44px;flex-basis:44px}
+ .ttFirstCard.hasNextCounter .ttFirstCta{padding:8px;font-size:19px}
+ .ttNextCounter{margin-top:10px;padding:9px 11px 11px;border-radius:20px}
+ .ttNextCounterNum{width:54px;height:54px;font-size:32px}
+ .ttNextCounterLabel{font-size:19px}
+ .ttNextCounterSub{font-size:14px}
+}
 </style>
 <button type="button" id="ttToggle" style="display:none" aria-label="TikTok panelini aç" title="TikTok paneli">🎛️ Panel</button>
 <div id="ttPanel">
  <button type="button" id="ttClose">✕ Kapat</button>
- <h3>🎛️ TikTok Katılım Paneli</h3>
- <p style="margin-bottom:6px"><b>🎬 Yayın Konuşmaları:</b> Tuşa basınca panel kapanır, yazı ekrana çıkar ve sesli okunur. Tuşlar yayında görünmez.</p>
+ <h3>🎛️ Yayın Paneli</h3>
+ <div class="ttSimpleLabel">🔌 Bağlantı</div>
+ <div class="ttConnectRow">
+  <input id="ttUser" placeholder="TikTok kullanıcı adın (@ olmadan)" autocomplete="off">
+  <button class="ttBtn ttGreen" id="ttConnect">🔌 Bağlan</button>
+ </div>
+ <div id="ttStatus">⚪ Bağlı değil. BASLAT açık olmalı.</div>
+ <div class="ttSimpleLabel">🎬 Yayın Konuşmaları</div>
  <div class="ttAnnounceGrid">
   <button type="button" class="ttBtn ttPink" data-announce="selam">👋 Selamlama</button>
   <button type="button" class="ttBtn ttAmber" data-announce="akis">🗺️ Günün Akışı</button>
@@ -1510,48 +1602,18 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   <button type="button" class="ttBtn ttGreen" data-announce="final">🏁 Final / Kapanış</button>
  </div>
  <button type="button" class="ttBtn ttGray" id="ttAnnounceStop">⏹️ Yazıyı Kapat, Sesi Durdur</button>
- <p>Dil oyununda <b>soru açılınca otomatik akış başlar</b>: soru ve şıklar okunur, <b>okuma bitince 45 saniye</b> beklenir, cevaplar otomatik kilitlenir, 5 saniye geri sayımdan sonra cevap açılır. <b>Şıklar kilitli: yanlışlıkla dokunsan bile seçim olmaz, sayfa ilerlemez. Cevap açılınca çıkan ➡️ Yeni Soru düğmesiyle sen geçersin.</b> Şıklı soruda <b>A, B, C, D</b> veya şıkkın adı, cümle sorusunda <b>eksik kelime</b>, vidalı oyunda <b>cevabın adı</b> yazılır.</p>
- <input id="ttUser" placeholder="TikTok kullanıcı adın (@ olmadan)" autocomplete="off">
- <button class="ttBtn ttGreen" id="ttConnect">🔌 Yayına Bağlan<small>Önce bilgisayarında BASLAT açık olmalı</small></button>
- <div id="ttStatus">⚪ Bağlı değil. Test düğmeleri bağlantısız da çalışır.</div>
- <p style="margin-bottom:2px"><b>Doğru cevap</b> (dil oyununda otomatik bulunur; elle soruda sen seç):</p>
+ <div class="ttSimpleLabel">📚 Soru Akışı</div>
+ <button class="ttBtn ttGreen" id="ttAutoToggle">🤖 Otomatik Soru Akışı: Açık<small>Okur, 15 sn bekler, kilitler; yeni soru 6 sn sonra gelir</small></button>
  <div class="ttRow">
-  <button class="ttBtn ttGray ttCorrect" data-correct="1">A · 1</button>
-  <button class="ttBtn ttGray ttCorrect" data-correct="2">B · 2</button>
-  <button class="ttBtn ttGray ttCorrect" data-correct="3">C · 3</button>
-  <button class="ttBtn ttGray ttCorrect" data-correct="4">D · 4</button>
+  <button class="ttBtn ttPink" id="ttLock">🔒 Kilitle</button>
+  <button class="ttBtn ttAmber" id="ttReset">🧹 Sıfırla</button>
  </div>
- <button class="ttBtn ttPurple" id="ttStart">▶️ Oylamayı Başlat / Yenile<small>Dil oyununda otomatik; basarsan bu soruyu baştan başlatır</small></button>
- <button class="ttBtn ttPink" id="ttLock">🔒 Cevapları Kilitle<small>Elle kilitlemek istersen; otomatik akış açıksa kendi kilitler</small></button>
- <button class="ttBtn ttGreen" id="ttAutoToggle">🤖 Otomatik Soru Akışı: Açık<small>Soru açılınca okur, okuma bitince 45 sn bekler, kilitler</small></button>
- <button class="ttBtn ttPurple" id="ttQuestionTest">🧪 Soru Akışı Testi<small>Açık soru varsa onu okur; yoksa örnek soruyla okuma + 45 sn + kilit testi yapar</small></button>
- <button class="ttBtn ttAmber" id="ttReset">🧹 Sıfırla</button>
- <p style="margin-bottom:2px"><b>Şık yazıları</b> (soru ekranı yoksa kullanılır):</p>
- <div class="ttOptInputs">
-  <input class="ttOptText" value="Ekmek"><input class="ttOptText" value="Süt">
-  <input class="ttOptText" value="Su"><input class="ttOptText" value="Kedi">
- </div>
- <p style="margin-bottom:2px"><b>❤️ Kurtarma oyunu beğeni kutuları:</b> Tek kişi yok. <b>Beğeni yapan herkesin kutusu çıkar</b>, resmi kendi şekerinin üstüne gelir, beğeni sayısı kutusunda yazar. Herkesin kendi <b>10 beğenisi</b> kendi bombasını patlatır. <b>🌹 Gül</b> atanın bombası geri sayımla patlar. <b>Oyun bitince en çok beğenenler 1. 2. 3. manşet olur</b>, beğeni sayıları gösterilir.</p>
+ <div class="ttSimpleLabel ttSimpleSmall">Doğru cevap, gerekirse elle seç</div>
  <div class="ttRow">
-  <button class="ttBtn ttPink" id="ttPickViewer">❤️ 4 Kutu Testi</button>
-  <button class="ttBtn ttGray" id="ttTestBombLike">💣 +10 Patlat</button>
- </div>
- <div class="ttRow">
-  <button class="ttBtn ttGray" id="ttTestBombRose">🌹 Gül Testi</button>
-  <button class="ttBtn ttAmber" id="ttLikeHeadline">🏆 Manşet Testi</button>
- </div>
- <p style="margin-bottom:2px"><b>🐱 Kedi Oyunu (Kedi Ailesi):</b> Üstteki <b>taçlı kedi sensin</b>, sen nişan alıp bırakırsın. Alttaki kediler <b>takipçilerin</b>, üstlerinde resimleri ve adları yazar. Yoruma <b>KEDİ</b> veya <b>CHAT</b> yazan sıraya girer. <b>Sol / Orta / Sağ</b> yazarak yön oyu verirler. <b>20 beğeni</b> kedisini zıplatır, <b>🌹 Gül</b> kedisini büyütür, yeni takipçi altın kediyle öne geçer. İki takipçi birleşince büyük kedi birinin olur, öbürü sıraya geri girer.</p>
- <div class="ttRow">
-  <button class="ttBtn ttPink" id="ttCatTestQueue">🐱 3 Takipçi Sıraya</button>
-  <button class="ttBtn ttGray" id="ttCatTestRose">🌹 Kediyi Büyüt</button>
-  <button class="ttBtn ttGray" id="ttCatTestLike">❤️ Kediye +20</button>
- </div>
- <div id="ttCatStatus" style="font-size:13px;font-weight:800;color:#cfe0ff">🐱 Kedi sırası: boş</div>
- <p style="margin-bottom:2px"><b>🧪 Test:</b></p>
- <div class="ttRow">
-  <button class="ttBtn ttGray" id="ttTestChat">💬 Yorum</button>
-  <button class="ttBtn ttGray" id="ttTestLike">❤️ +100</button>
-  <button class="ttBtn ttGray" id="ttTestGift">🌹 Gül</button>
+  <button class="ttBtn ttGray ttCorrect" data-correct="1">A</button>
+  <button class="ttBtn ttGray ttCorrect" data-correct="2">B</button>
+  <button class="ttBtn ttGray ttCorrect" data-correct="3">C</button>
+  <button class="ttBtn ttGray ttCorrect" data-correct="4">D</button>
  </div>
  <div id="ttLog"></div>
 </div>
@@ -1562,7 +1624,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
 <div id="ttAnnounce" aria-live="polite"><div class="ttAnnounceCard"><div id="ttAnnounceIcon"></div><div id="ttAnnounceTitle"></div><div id="ttAnnounceList"></div><div id="ttAnnounceTr"></div><div id="ttAnnounceFr"></div><div id="ttAnnounceFlow"></div></div></div>
 <div id="ttGift"></div>
 <div id="ttAutoFlow" aria-live="polite"></div>
-<button type="button" id="ttNextQuestion">➡️ Yeni Soru</button>
+<button type="button" id="ttNextQuestion">➡️ Yeni Soru / Nouvelle question</button>
 <div id="ttBombInfo"></div>
 <div id="ttLikeBoxes" aria-live="polite"></div>
 <div id="ttDamage"><div id="ttDamageAvatar"><span id="ttDamageLetter">?</span><img id="ttDamageImg" alt=""></div><div><div id="ttDamageName"></div><div id="ttDamageNum"></div><div id="ttDamageSub"></div></div></div>
@@ -1692,7 +1754,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   if(!hostUnlocked())return false;
   clearLockTimers();
   voteKind='manual';voteSource='manual';voteKey='manual-'+Date.now();voteHidden=false;
-  optionTexts=Array.prototype.map.call(document.querySelectorAll('.ttOptText'),function(e){return e.value||''});
+  optionTexts=['Şık A','Şık B','Şık C','Şık D'];
   voteCorrectText=correct?optionTexts[correct-1]:'';
   resetVotes(4);active=true;
   $('ttBanner').classList.remove('show');
@@ -1747,7 +1809,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   if(info&&info.mode==='yikim')optionTexts=(info.screws||[]).slice();
   else if(info&&(info.qt==='cumle'||info.mode==='cumle'))optionTexts=[info.targetWord||''];
   else if(info&&info.labels&&info.labels.length===4)optionTexts=info.labels.slice();
-  else optionTexts=Array.prototype.map.call(document.querySelectorAll('.ttOptText'),function(e){return e.value||''});
+  else optionTexts=['','','',''];
  }
  function matchOption(text){
   var chat=norm(text);if(!chat)return 0;
@@ -2644,7 +2706,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
  function buildCards(){
   var cardsTitle=$('ttCardsTitle');if(cardsTitle)cardsTitle.textContent=(voteSource==='test'?'🧪 TEST · LE PAIN ne demek? Yoruma A, B, C, D yaz 👇':'Yoruma A, B, C, D veya şıkkın adını yaz 👇');
   var texts=(voteKind==='abcd'&&optionTexts.length===4)?optionTexts:
-   Array.prototype.map.call(document.querySelectorAll('.ttOptText'),function(e){return e.value||'Şık'});
+   ['Şık','Şık','Şık','Şık'];
   var letters=['A','B','C','D'];
   $('ttGrid').innerHTML=texts.map(function(t,i){
    return '<div class="ttCard ttC'+(i+1)+'" data-n="'+(i+1)+'"><div class="ttCrown">👑</div><span class="ttNum">'+letters[i]+'</span><div class="ttTxt"></div><span class="ttCount">👥 0 kişi</span><div class="ttBar2"><i style="width:0%"></i></div></div>';
@@ -3100,6 +3162,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
  var lockTimers=[],lockBusy=false,lockDone=false,correctAt=0,lockStartedAt=0;
  var autoFlowOn=true;try{autoFlowOn=localStorage.getItem('parleAutoFlow')!=='0'}catch(e){}
  var autoFlowKey='',autoFlowHost='tr',autoFlowPhase='',autoFlowSeq=0,autoFlowTimers=[],nextQuestionBusyUntil=0;
+ var nextAutoTimers=[],nextAutoSeq=0;
  function clearCorrect(){correct=0;correctAt=0;document.querySelectorAll('.ttCorrect').forEach(function(x){x.classList.remove('sel')});}
   function clearLockTimers(){clearAutoFlow(true);hideNextQuestion();lockTimers.forEach(function(t){clearTimeout(t)});lockTimers=[];lockBusy=false;lockDone=false;hideLockCountdown();hideFirstWinners();}
  function lockOptionsRect(){
@@ -3156,7 +3219,73 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
  function hideLockCountdown(){var el=$('ttLockCountdown');if(el)el.classList.remove('show');}
  window.addEventListener('resize',placeLockCountdown);
  function lockLater(fn,ms){lockTimers.push(setTimeout(fn,ms));}
-   function hideFirstWinners(){var el=$('ttFirst');if(el){el.classList.remove('show');el.innerHTML='';}}
+   var answerSpeechSeq=0;
+   function cancelAnswerSpeech(){answerSpeechSeq++;try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
+   function hideFirstWinners(){clearNextAuto();cancelAnswerSpeech();var el=$('ttFirst');if(el){el.classList.remove('show');el.innerHTML='';}}
+   function answerPart(parts,text,lang){text=cleanSpeak(text);if(text)parts.push({text:text,lang:(lang==='fr'?'fr-FR':'tr-TR'),rate:1});}
+   function speakName(u){return cleanSpeak(String(u||'').replace(/[_.\-]+/g,' '));}
+   function rankWord(i,lang){return lang==='fr'?['Premier','Deuxième','Troisième'][i]:['Birinci','İkinci','Üçüncü'][i];}
+   function correctSpeak(lockedText,lockedKind,lang){
+    if(lang==='fr')return (lockedKind==='word'?'Le bon mot : ':'La bonne réponse : ')+lockedText+'.';
+    return (lockedKind==='word'?'Doğru kelime: ':'Doğru cevap: ')+lockedText+'.';
+   }
+   function pointsSpeak(lang){
+    var top=Object.keys(points).sort(function(a,b){return points[b]-points[a]}).slice(0,3);
+    if(!top.length)return '';
+    var items=top.map(function(u,i){return rankWord(i,lang)+', '+speakName(u)+', '+points[u]+(lang==='fr'?' points':' puan');}).join('. ');
+    return (lang==='fr'?'Classement général : ':'Genel puanlar: ')+items+'.';
+   }
+   function headlineParts(u,i,lockedText,lockedKind){
+    var parts=[],who=speakName(u)+(names[u]?', '+names[u]:'');
+    if(i===0){answerPart(parts,'İlk bilenler.','tr');answerPart(parts,correctSpeak(lockedText,lockedKind,'tr'),'tr');}
+    answerPart(parts,rankWord(i,'tr')+': '+who+'.','tr');
+    if(i===0){answerPart(parts,'Les premiers.','fr');answerPart(parts,correctSpeak(lockedText,lockedKind,'fr'),'fr');}
+    answerPart(parts,rankWord(i,'fr')+' : '+who+'.','fr');
+    return parts;
+   }
+   function summaryParts(knowers,lockedText,lockedKind){
+    var parts=[];
+    answerPart(parts,'Tebrikler!','tr');
+    answerPart(parts,knowers.length?'İlk bilenler.':'Bu sefer bilen olmadı.','tr');
+    answerPart(parts,correctSpeak(lockedText,lockedKind,'tr'),'tr');
+    knowers.slice(0,3).forEach(function(u,i){answerPart(parts,rankWord(i,'tr')+': '+speakName(u)+(names[u]?', '+names[u]:'')+'.','tr');});
+    if(knowers.length>3)answerPart(parts,'Ve '+(knowers.length-3)+' kişi daha doğru bildi.','tr');
+    answerPart(parts,pointsSpeak('tr'),'tr');
+    answerPart(parts,'Siz de bu sıraya girmek için daha hızlı cevap verin!','tr');
+    answerPart(parts,'Félicitations !','fr');
+    answerPart(parts,knowers.length?'Les premiers.':"Personne n'a trouvé cette fois.",'fr');
+    answerPart(parts,correctSpeak(lockedText,lockedKind,'fr'),'fr');
+    knowers.slice(0,3).forEach(function(u,i){answerPart(parts,rankWord(i,'fr')+' : '+speakName(u)+(names[u]?', '+names[u]:'')+'.','fr');});
+    if(knowers.length>3)answerPart(parts,'Et '+(knowers.length-3)+' autres personnes ont trouvé la bonne réponse.','fr');
+    answerPart(parts,pointsSpeak('fr'),'fr');
+    answerPart(parts,'Répondez plus vite pour entrer dans ce classement !','fr');
+    return parts;
+   }
+   function speakAnswerParts(parts,done){
+    var seq=++answerSpeechSeq;
+    if(!parts.length){if(done)done();return;}
+    var synth=null;try{synth=window.speechSynthesis;}catch(e){}
+    if(!synth||typeof SpeechSynthesisUtterance==='undefined'){
+     var ms=parts.reduce(function(a,p){return a+p.text.length*65+700;},0);
+     lockLater(function(){if(seq===answerSpeechSeq&&done)done();},Math.min(25000,ms));
+     return;
+    }
+    try{synth.cancel();}catch(e){}
+    var i=0;
+    function next(){
+     if(seq!==answerSpeechSeq)return;
+     if(i>=parts.length){if(done)done();return;}
+     var part=parts[i++],finished=false;
+     var u=new SpeechSynthesisUtterance(part.text);
+     u.lang=part.lang;u.rate=part.rate||1;u.pitch=1;u.volume=1;
+     var v=autoVoice(part.lang);if(v)u.voice=v;
+     function fin(){if(finished)return;finished=true;next();}
+     u.onend=u.onerror=fin;
+     try{synth.speak(u);}catch(e){fin();return;}
+     lockLater(fin,Math.max(4000,Math.min(20000,(part.text.length/10+3)*1000)));
+    }
+    next();
+   }
   function firstAvatar(u,cls){
    var wrap=document.createElement('span');wrap.className='ttFirstAvatar '+cls;
    var letter=document.createElement('span');letter.className='ttFirstLetter';
@@ -3207,37 +3336,92 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
    var fr=document.createElement('span');fr.className='ttFirstCtaFr';
    fr.textContent='Répondez plus vite pour entrer dans ce classement !';
    cta.appendChild(fr);
+   if(nextAutoWanted()){card.classList.add('hasNextCounter');card.appendChild(nextCounterBox(knowers));}
    return card;
+  }
+  function nextAutoWanted(){return hostUnlocked()&&autoFlowOn&&voteSource==='game';}
+  function nextCounterBox(knowers){
+   var box=document.createElement('div');
+   box.className='ttNextCounter '+(knowers.length?'luxury':'plain');box.id='ttNextCounter';
+   var main=document.createElement('div');main.className='ttNextCounterMain';
+   var texts=document.createElement('div');texts.className='ttNextCounterTexts';
+   var label=document.createElement('div');label.className='ttNextCounterLabel';
+   label.textContent=knowers.length?'👑 YENİ SORU SAYACI':'⏳ YENİ SORU SAYACI';
+   var fr=document.createElement('span');fr.textContent='NOUVELLE QUESTION';label.appendChild(fr);
+   var sub=document.createElement('div');sub.className='ttNextCounterSub';sub.id='ttNextCounterSub';
+   sub.textContent='Okuma bitince başlar · Après la lecture';
+   texts.appendChild(label);texts.appendChild(sub);
+   var num=document.createElement('div');num.className='ttNextCounterNum';num.id='ttNextCounterNum';num.textContent='6';
+   main.appendChild(texts);main.appendChild(num);box.appendChild(main);
+   var bar=document.createElement('div');bar.className='ttNextCounterBar';
+   var fill=document.createElement('i');fill.id='ttNextCounterBarFill';bar.appendChild(fill);box.appendChild(bar);
+   return box;
+  }
+  function clearNextAuto(){
+   nextAutoSeq++;nextAutoTimers.forEach(function(t){clearTimeout(t)});nextAutoTimers=[];
+   var box=$('ttNextCounter');
+   if(box){box.classList.remove('counting');var sub=$('ttNextCounterSub');if(sub)sub.textContent='Otomatik kapalı · Bas: Yeni Soru / Nouvelle question';}
+  }
+  function startNextAutoCountdown(){
+   clearNextAuto();
+   var box=$('ttNextCounter');
+   if(!box){lockLater(hideFirstWinners,1200);return;}
+   var seq=nextAutoSeq,deadline=Date.now()+6000,last=7;
+   box.classList.add('counting');
+   var sub=$('ttNextCounterSub');if(sub)sub.textContent='Yeni soru geliyor · La nouvelle question arrive';
+   hideAutoPill();
+   log('⏳ Yeni soru sayacı başladı: 6 saniye');
+   function tick(){
+    if(seq!==nextAutoSeq)return;
+    if(!nextAutoWanted()||!langVisible()||!$('ttNextCounter')){clearNextAuto();return;}
+    var remainMs=deadline-Date.now();
+    if(remainMs<=0){clearNextAuto();log('➡️ Yeni soru otomatik geldi');goNextQuestion();return;}
+    var remain=Math.ceil(remainMs/1000),num=$('ttNextCounterNum'),fill=$('ttNextCounterBarFill');
+    if(num)num.textContent=remain;
+    if(fill)fill.style.width=Math.max(0,remainMs/60)+'%';
+    if(remain!==last){
+     last=remain;
+     if(num){num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick');}
+     if(remain<=3){try{beep(remain===1?980:740,80);}catch(e){}}
+    }
+    nextAutoTimers.push(setTimeout(tick,100));
+   }
+   tick();
+  }
+  function finishFirstSummary(){
+   if(!nextAutoWanted()||!$('ttNextCounter')){lockLater(hideFirstWinners,1200);return;}
+   startNextAutoCountdown();
   }
   function showFirstWinners(knowers,lockedText,lockedKind){
    if(!hostUnlocked())return;
    var el=$('ttFirst');if(!el)return;
    $('ttBanner').classList.remove('show');hideLockCountdown();
    el.classList.add('show');
+   log(knowers.length?'🔊 Manşete girenler tek tek, sonra cevap ekranı tamamen Türkçe ve Fransızca okunuyor':'🔊 Bilen olmadı; cevap ekranı tamamen Türkçe ve Fransızca okunuyor');
    if(!knowers.length){
     el.innerHTML='';el.appendChild(firstSummaryCard(knowers,lockedText,lockedKind));
-    lockLater(hideFirstWinners,6500);
+    speakAnswerParts(summaryParts(knowers,lockedText,lockedKind),finishFirstSummary);
     return;
    }
-   var at=0;
-   knowers.slice(0,3).forEach(function(u,i){
-    lockLater(function(){
-     el.innerHTML='';el.appendChild(headlineCard(u,i,lockedText,lockedKind));
-    },at);
-    at+=i===0?1700:1400;
-   });
-   lockLater(function(){
-    el.innerHTML='';el.appendChild(firstSummaryCard(knowers,lockedText,lockedKind));
-   },at);
-   lockLater(hideFirstWinners,at+9000);
+   var top=knowers.slice(0,3);
+   function step(i){
+    if(i>=top.length){
+     el.innerHTML='';el.appendChild(firstSummaryCard(knowers,lockedText,lockedKind));
+     speakAnswerParts(summaryParts(knowers,lockedText,lockedKind),finishFirstSummary);
+     return;
+    }
+    el.innerHTML='';el.appendChild(headlineCard(top[i],i,lockedText,lockedKind));
+    speakAnswerParts(headlineParts(top[i],i,lockedText,lockedKind),function(){step(i+1);});
+   }
+   step(0);
   }
- $('ttStart').addEventListener('click',function(){
+ var _b_ttStart=$('ttStart');if(_b_ttStart)_b_ttStart.addEventListener('click',function(){
   if(!hostUnlocked())return;
   voteAuto=true;voteSuppressedKey='';
   if(!startVoteFromGame(true))startManualVote();
   panel.classList.remove('open');refreshTtToggle();
  });
- // ===== OTOMATIK SORU AKISI: OKU -> 45 SN -> KILITLE -> CEVAP =====
+ // ===== OTOMATIK SORU AKISI: OKU -> 15 SN -> KILITLE -> CEVAP =====
  // Turk acmissa: yonlendirme + siklar Turkce, soru Fransizca okunur.
  // Fransiz acmissa tersi. Yayinci sadece yeni soruya gecer.
  function setAutoPill(text){
@@ -3247,6 +3431,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
  }
  function hideAutoPill(){var el=$('ttAutoFlow');if(el)el.classList.remove('show');}
  function clearAutoFlow(cancelSpeech){
+  clearNextAuto();
   autoFlowSeq++;
   autoFlowTimers.forEach(function(x){clearTimeout(x)});autoFlowTimers=[];
   autoFlowPhase='';autoFlowKey='';hideAutoPill();
@@ -3268,28 +3453,29 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
    text=cleanSpeak(text);
    if(text)parts.push({text:text,lang:(lang==='fr'?'fr-FR':'tr-TR'),rate:rate||1});
   }
-  var intro,closing;
+  var intro;
   if(host==='tr'){
    intro=(kind==='word')?'Yeni soru. Cümleyi tamamlayın.':
     (qt==='dinle'||qt==='dinresim')?'Yeni soru. Dinleyin ve doğru cevabı bulun.':
     (qt==='resim')?'Yeni soru. Doğru resmi bulun.':
     (info.mode==='hikayeFr'||info.mode==='hikayeTr')?'Yeni hikaye sorusu. Dinleyin ve doğru devamı seçin.':
     (kind==='screw')?'Yeni soru.':'Yeni soru. Bu ne demek?';
-   closing=(kind==='word')?'Eksik kelimeyi yoruma yazın.':
-    (kind==='screw')?'Doğru cevabın adını yoruma yazın.':
-    (qt==='resim'||qt==='dinresim')?'A, B, C veya D resmini yoruma yazın.':
-    'Cevabınızı yoruma A, B, C, D veya şıkkın adıyla yazın.';
   }else{
    intro=(kind==='word')?'Nouvelle question. Complétez la phrase.':
     (qt==='dinle'||qt==='dinresim')?'Nouvelle question. Écoutez et trouvez la bonne réponse.':
     (qt==='resim')?'Nouvelle question. Trouvez la bonne image.':
     (info.mode==='hikayeFr'||info.mode==='hikayeTr')?'Nouvelle question d’histoire. Écoutez et choisissez la bonne suite.':
     (kind==='screw')?'Nouvelle question.':'Nouvelle question. Que veut dire ?';
-   closing=(kind==='word')?'Écrivez le mot manquant dans les commentaires.':
-    (kind==='screw')?'Écrivez le nom de la bonne réponse dans les commentaires.':
-    (qt==='resim'||qt==='dinresim')?'Écrivez A, B, C ou D dans les commentaires.':
-    'Écrivez A, B, C, D ou le nom du choix dans les commentaires.';
   }
+  // Seyirciye soyleme her zaman once Turkce, sonra Fransizca
+  var closingTr=(kind==='word')?'Eksik kelimeyi yoruma yazın.':
+   (kind==='screw')?'Doğru cevabın adını yoruma yazın.':
+   (qt==='resim'||qt==='dinresim')?'Şimdi A, B, C veya D resmine basın. Cevabınızı yoruma yazın.':
+   'Şimdi A, B, C veya D seçeneğine basın. Cevabınızı yoruma A, B, C, D veya şıkkın adıyla yazın.';
+  var closingFr=(kind==='word')?'Écrivez le mot manquant dans les commentaires.':
+   (kind==='screw')?'Écrivez le nom de la bonne réponse dans les commentaires.':
+   (qt==='resim'||qt==='dinresim')?'Maintenant, appuyez sur l’image A, B, C ou D. Écrivez votre réponse dans les commentaires.':
+   'Maintenant, appuyez sur A, B, C ou D. Écrivez votre réponse dans les commentaires avec A, B, C, D ou le nom du choix.';
   add(intro,host,1);
   if(kind==='word'){
    add(String(info.blankSentence||'').replace(/_{2,}/g,' ... '),langs.prompt,.92);
@@ -3306,7 +3492,8 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
     add(['A','B','C','D'][i]+'. '+String(label||'')+'.',langs.answer,.96);
    });
   }
-  add(closing,host,1);
+  add(closingTr,'tr',1);
+  add(closingFr,'fr',1);
   return{parts:parts,host:host};
  }
  function autoVoice(lang){
@@ -3334,7 +3521,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   var synth=null;
   try{synth=window.speechSynthesis;}catch(e){}
   if(!synth||typeof SpeechSynthesisUtterance==='undefined'){
-   log('⚠️ Bu tarayıcıda sesli okuma yok; 45 saniye yine de işleyecek');
+   log('⚠️ Bu tarayıcıda sesli okuma yok; 15 saniye yine de işleyecek');
    autoFlowTimers.push(setTimeout(finish,700));return;
   }
   try{synth.cancel();}catch(e){}
@@ -3361,8 +3548,8 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
  function startAutoWait(seq){
   if(seq!==autoFlowSeq||autoFlowKey!==voteKey)return;
   autoFlowPhase='waiting';
-  var deadline=Date.now()+45000,lastRemain=99;
-  log('⏳ Okuma bitti. Cevaplar 45 saniye içinde otomatik kilitlenecek');
+  var deadline=Date.now()+15000,lastRemain=99;
+  log('⏳ Okuma bitti. Cevaplar 15 saniye içinde otomatik kilitlenecek');
   function tick(){
    if(seq!==autoFlowSeq||autoFlowKey!==voteKey)return;
    var remain=Math.ceil((deadline-Date.now())/1000);
@@ -3387,7 +3574,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   autoFlowKey=voteKey;autoFlowHost=built.host;autoFlowPhase='reading';
   var seq=autoFlowSeq;
   setAutoPill(built.host==='fr'?'🔊 Lecture de la question et des choix...':'🔊 Soru ve şıklar okunuyor...');
-  log('🔊 Soru okunuyor; bitince 45 saniye, sonra otomatik kilit');
+  log('🔊 Soru okunuyor; bitince 15 saniye, sonra otomatik kilit');
   speakAutoParts(built.parts,seq,function(){startAutoWait(seq);});
   return true;
  }
@@ -3434,7 +3621,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
    lockBusy=false;clearCorrect();
    if(voteSource==='game')showNextQuestion(host);
    if(wasAuto){
-    setAutoPill(host==='fr'?'✅ Réponse affichée. Appuie sur ➡️ Nouvelle question.':'✅ Cevap açıldı. ➡️ Yeni Soru düğmesine bas.');
+    setAutoPill('✅ Cevap açıldı / Réponse affichée. Yeni soru otomatik gelecek / La nouvelle question arrive');
     autoFlowTimers.push(setTimeout(hideAutoPill,12000));
    }
   },5000);
@@ -3475,7 +3662,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
  }
  function showNextQuestion(host){
   var b=$('ttNextQuestion');if(!b||Date.now()<nextQuestionBusyUntil)return;
-  b.textContent=(host==='fr'?'➡️ Nouvelle question':'➡️ Yeni Soru');
+  b.textContent='➡️ Yeni Soru / Nouvelle question';
   b.disabled=false;b.classList.add('show');
  }
  function hideNextQuestion(){
@@ -3488,7 +3675,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   if(info.screen==='scrInfo'&&(autoFlowOn||isLive()||voteAuto))show=true;
   else if(info.screen==='scrGame'&&voteSource==='game'&&lockDone&&!lockBusy)show=true;
   b.classList.toggle('show',show);
-  if(show)b.textContent=(info.origin==='fr'?'➡️ Nouvelle question':'➡️ Yeni Soru');
+  if(show)b.textContent='➡️ Yeni Soru / Nouvelle question';
  }
  function goNextQuestion(){
   if(!hostUnlocked()||Date.now()<nextQuestionBusyUntil)return;
@@ -3510,8 +3697,8 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   var b=$('ttAutoToggle');if(!b)return;
   b.className='ttBtn '+(autoFlowOn?'ttGreen':'ttGray');
   b.innerHTML=autoFlowOn
-   ?'🤖 Otomatik Soru Akışı: Açık<small>Şıklar kilitli; okur, okuma bitince 45 sn bekler, kilitler</small>'
-   :'🤖 Otomatik Soru Akışı: Kapalı<small>Açarsan soruyu okur, 45 sn sonra kendi kilitler</small>';
+   ?'🤖 Otomatik Soru Akışı: Açık<small>Okur, 15 sn bekler, kilitler; yeni soru 6 sn sonra gelir</small>'
+   :'🤖 Otomatik Soru Akışı: Kapalı<small>Açarsan okur, kilitler, yeni soruyu otomatik getirir</small>';
  }
  $('ttAutoToggle').addEventListener('click',function(){
   if(!hostUnlocked())return;
@@ -3523,7 +3710,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
    log('🤖 Otomatik soru akışı kapatıldı. Kilidi elle basacaksın.');
    return;
   }
-  log('🤖 Otomatik soru akışı açık: oku + 45 sn + kilitle');
+  log('🤖 Otomatik soru akışı açık: oku + 15 sn + kilitle + yeni soru');
   var info=langVisible()?langInfo():null;
   if(active&&voteSource==='game'&&!lockDone&&info&&info.screen==='scrGame'&&!info.revealed&&info.myChoice===null){
    if(scheduleAutoFlow(info,voteKind,optionTexts,false)){
@@ -3532,7 +3719,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   }
  });
  paintAutoToggle();
- $('ttQuestionTest').addEventListener('click',function(){
+ var _b_ttQuestionTest=$('ttQuestionTest');if(_b_ttQuestionTest)_b_ttQuestionTest.addEventListener('click',function(){
   if(!hostUnlocked())return;
   voteAuto=true;voteSuppressedKey='';
   var info=langVisible()?langInfo():null;
@@ -3541,7 +3728,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
    if(ready&&active){
     if(autoFlowKey!==voteKey)scheduleAutoFlow(info,voteKind,optionTexts,true);
     panel.classList.remove('open');refreshTtToggle();
-    log('🧪 Test açık soruda başladı: okuma + 45 sn + kilit (sahte oy eklenmedi)');
+    log('🧪 Test açık soruda başladı: okuma + 15 sn + kilit (sahte oy eklenmedi)');
     return;
    }
   }
@@ -3558,7 +3745,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
     if(active&&voteSource==='test')window.__parleTtEvent({type:'chat',user:x[0],text:x[1]});
    },x[2]));
   });
-  log('🧪 Soru akışı testi başladı: örnek soru okunuyor, sahte oylar gelecek, 45 sn sonra kilitlenecek');
+  log('🧪 Soru akışı testi başladı: örnek soru okunuyor, sahte oylar gelecek, 15 sn sonra kilitlenecek');
  });
  $('ttLock').addEventListener('click',function(){lockNow(false);});
  $('ttReset').addEventListener('click',function(){
@@ -3580,7 +3767,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   panel.classList.add('open');
   return true;
  }
- $('ttCatTestQueue').addEventListener('click',function(){
+ var _b_ttCatTestQueue=$('ttCatTestQueue');if(_b_ttCatTestQueue)_b_ttCatTestQueue.addEventListener('click',function(){
   if(catTestWarn())return;
   var names=['ayse','mehmet','claire','hugo','lea','deniz','emma','louis'];
   var added=0,guard=0;
@@ -3592,21 +3779,21 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   }
   panel.classList.remove('open');catSync();
  });
- $('ttCatTestRose').addEventListener('click',function(){
+ var _b_ttCatTestRose=$('ttCatTestRose');if(_b_ttCatTestRose)_b_ttCatTestRose.addEventListener('click',function(){
   if(catTestWarn())return;
   var owners=catPileOwners();
   var u=owners.length?owners[0].user:(catQueue[0]||'ayse');
   panel.classList.remove('open');
   window.__parleTtEvent({type:'gift',user:u,gift:'Gül',count:1,avatar:realPic(u)});
  });
- $('ttCatTestLike').addEventListener('click',function(){
+ var _b_ttCatTestLike=$('ttCatTestLike');if(_b_ttCatTestLike)_b_ttCatTestLike.addEventListener('click',function(){
   if(catTestWarn())return;
   var owners=catPileOwners();
   var u=owners.length?owners[0].user:(catQueue[0]||'ayse');
   panel.classList.remove('open');
   window.__parleTtEvent({type:'like',user:u,count:20,avatar:realPic(u)});
  });
- $('ttTestChat').addEventListener('click',function(){
+ var _b_ttTestChat=$('ttTestChat');if(_b_ttTestChat)_b_ttTestChat.addEventListener('click',function(){
   var u=testNames[testIdx%testNames.length]+(testIdx>=testNames.length?testIdx:'');testIdx++;
   var text=['A','B','C','D'][Math.floor(Math.random()*4)];
   if(active&&voteKind==='word')text=optionTexts[0];
@@ -3614,15 +3801,15 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   else if(active&&voteKind==='abcd'&&Math.random()<.5)text=optionTexts[Math.floor(Math.random()*4)];
   window.__parleTtEvent({type:'chat',user:u,text:text});
  });
- $('ttTestLike').addEventListener('click',function(){window.__parleTtEvent({type:'like',user:'test',count:100})});
- $('ttTestGift').addEventListener('click',function(){window.__parleTtEvent({type:'gift',user:'ayse',gift:'Gül',count:1})});
+ var _b_ttTestLike=$('ttTestLike');if(_b_ttTestLike)_b_ttTestLike.addEventListener('click',function(){window.__parleTtEvent({type:'like',user:'test',count:100})});
+ var _b_ttTestGift=$('ttTestGift');if(_b_ttTestGift)_b_ttTestGift.addEventListener('click',function(){window.__parleTtEvent({type:'gift',user:'ayse',gift:'Gül',count:1})});
  function bombBoardWarn(){
   if(rescueDoc())return false;
   status.textContent='⚠️ Önce Kurtar Beni oyununu başlat, şekerler görünsün. Sonra bu düğmeye bas.';
   panel.classList.add('open');
   return true;
  }
- $('ttPickViewer').addEventListener('click',function(){
+ var _b_ttPickViewer=$('ttPickViewer');if(_b_ttPickViewer)_b_ttPickViewer.addEventListener('click',function(){
   if(bombBoardWarn())return;
   panel.classList.remove('open');
   [['ayse',7],['mehmet',5],['claire',9],['hugo',3]].forEach(function(x){
@@ -3630,19 +3817,19 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   });
   log('❤️ Test: 4 beğenici kutusu açıldı');
  });
- $('ttTestBombLike').addEventListener('click',function(){
+ var _b_ttTestBombLike=$('ttTestBombLike');if(_b_ttTestBombLike)_b_ttTestBombLike.addEventListener('click',function(){
   if(bombBoardWarn())return;
   panel.classList.remove('open');
   var u=ensureTestViewer();
   window.__parleTtEvent({type:'like',user:u,count:10,avatar:realPic(u)});
  });
- $('ttTestBombRose').addEventListener('click',function(){
+ var _b_ttTestBombRose=$('ttTestBombRose');if(_b_ttTestBombRose)_b_ttTestBombRose.addEventListener('click',function(){
   if(bombBoardWarn())return;
   panel.classList.remove('open');
   var u=ensureTestViewer();
   window.__parleTtEvent({type:'gift',user:u,gift:'Gül',count:1,avatar:realPic(u)});
  });
- $('ttLikeHeadline').addEventListener('click',function(){
+ var _b_ttLikeHeadline=$('ttLikeHeadline');if(_b_ttLikeHeadline)_b_ttLikeHeadline.addEventListener('click',function(){
   if(!hostUnlocked())return;
   panel.classList.remove('open');
   if(!rescueLikeList(true).length){
@@ -3740,7 +3927,7 @@ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setH
   refreshTtToggle();
   log('🏆 İlk bilenler manşeti hazır: 1. 2. 3. tek tek, sahte resim yok');
   log('❤️ Kurtarma beğeni kutuları hazır: herkesin kutusu, oyun sonu 1. 2. 3. manşet');
- log(autoFlowOn?'🤖 Otomatik soru akışı hazır: şıklar kilitli, soru açılınca okur, 45 sn sonra kilitler. Test panelde 🧪':'🤖 Otomatik soru akışı kapalı. Panelden açabilir veya 🧪 test edebilirsin.');
+ log(autoFlowOn?'🤖 Otomatik soru akışı hazır: şıklar kilitli, soru açılınca okur, 15 sn sonra kilitler. Panelde 🎛️':'🤖 Otomatik soru akışı kapalı. Panelden açabilir veya 🧪 test edebilirsin.');
   render();
  })();
 </script>
