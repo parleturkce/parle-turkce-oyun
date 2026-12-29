@@ -121,6 +121,18 @@
     .menuBtn:hover{transform:translateY(-3px)}
     .choice:hover,.signBtn:hover{border-color:#9775fa}
   }
+  /* YAYINCI KILIDI: sifre girilmeden normal kullanici sayfasi */
+  input[type="password"]{width:100%;border:2px solid #e5dbff;border-radius:18px;padding:16px;font:inherit;font-size:17px;background:#fff;color:#2b174d;outline:none}
+  input[type="password"]:focus{border-color:#9775fa;box-shadow:0 0 0 4px rgba(151,117,250,.16)}
+  #hostPassMsg.ok{background:#e9fbe9;border-color:#9be29b;color:#166534}
+  body:not(.host-unlocked) #btnLiveMode,body:not(.host-unlocked) #btnTikTokPanel,
+  body:not(.host-unlocked) #ttToggle,body:not(.host-unlocked) #ttPanel,
+  body:not(.host-unlocked) #ttCards,body:not(.host-unlocked) #ttBanner,
+  body:not(.host-unlocked) #ttLockCountdown,body:not(.host-unlocked) #ttFirst,
+  body:not(.host-unlocked) #ttGift,body:not(.host-unlocked) #ttAutoFlow,
+  body:not(.host-unlocked) #ttNextQuestion,body:not(.host-unlocked) #ttBombInfo,
+  body:not(.host-unlocked) #ttLikeBoxes,body:not(.host-unlocked) #ttDamage{display:none!important}
+  body:not(.host-unlocked) .menuSmallGrid{grid-template-columns:1fr!important}
 </style>
 </head>
 <body>
@@ -143,6 +155,12 @@
 
     <label for="lastName">Nom / Soy isim</label>
     <input type="text" id="lastName" autocomplete="family-name" placeholder="Nom / Soy isim">
+
+    <div id="hostPassBox" class="hidden">
+      <label for="hostPass">🔐 Şifre / Mot de passe</label>
+      <input type="password" id="hostPass" inputmode="numeric" autocomplete="off" placeholder="Şifre / Mot de passe">
+      <div class="error" id="hostPassMsg"></div>
+    </div>
 
     <label for="instagram">Instagram (optionnel / isteğe bağlı)</label>
     <input type="text" id="instagram" autocomplete="off" placeholder="@instagram">
@@ -172,7 +190,7 @@
 
       <button type="button" class="menuBtn menuCat" id="btnCat">
         <span class="icon">🐱</span>
-        <span><b>Kedi Oyunu / Jeu du chat</b><span>👑 Üstte sen, altta takipçilerin • Yoruma KEDİ yazan kutuya girer / Toi en haut, tes abonnés en bas</span></span>
+        <span><b>Kedi Oyunu / Jeu du chat</b><span id="catSubtitle">Kedileri birleştir, büyük kediyi yap / Fusionne les chats et fais le grand chat</span></span>
       </button>
 
       <button type="button" class="menuBtn menuRescue" id="btnRescue">
@@ -333,6 +351,54 @@ $("photoInput").addEventListener("change",event=>{
   };
   reader.readAsDataURL(file);
 });
+/* ===== YAYINCI KILIDI / VERROU ANIMATEUR =====
+   Ad "parle" + soyad "Türkçe" olunca sifre alani belirir.
+   1453 girilince yayin modu, TikTok paneli ve geri sayim aktif olur.
+   Onun disinda sayfa normal kullanici sayfasidir. Kilit sayfa
+   yenilenince tekrar kapanir. */
+window.__parleHostUnlocked=false;
+function normHostName(value){
+  return String(value||"").trim().toLocaleLowerCase("tr-TR")
+    .replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g")
+    .replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
+}
+function isHostIdentity(){
+  return normHostName($("firstName").value)==="parle"&&normHostName($("lastName").value)==="turkce";
+}
+function applyHostGate(){
+  const identity=isHostIdentity();
+  $("hostPassBox").classList.toggle("hidden",!identity);
+  if(!identity)window.__parleHostUnlocked=false;
+  document.body.classList.toggle("host-unlocked",!!window.__parleHostUnlocked);
+  const catSub=$("catSubtitle");
+  if(catSub)catSub.textContent=window.__parleHostUnlocked
+    ?"👑 Üstte sen, altta takipçilerin • Yoruma KEDİ yazan kutuya girer / Toi en haut, tes abonnés en bas"
+    :"Kedileri birleştir, büyük kediyi yap / Fusionne les chats et fais le grand chat";
+  if(typeof window.__parleApplyHostGate==="function"){try{window.__parleApplyHostGate();}catch(e){}}
+}
+function checkHostPass(){
+  const msg=$("hostPassMsg"),pass=$("hostPass").value.trim();
+  if(!isHostIdentity()){applyHostGate();return;}
+  if(pass==="1453"){
+    window.__parleHostUnlocked=true;
+    msg.textContent="✅ Yayın modu, TikTok paneli ve geri sayım aktif / Mode live, panneau TikTok et compte à rebours activés";
+    msg.classList.add("show","ok");
+  }else if(pass.length>=4){
+    window.__parleHostUnlocked=false;
+    msg.textContent="❌ Şifre yanlış / Mot de passe incorrect";
+    msg.classList.add("show");msg.classList.remove("ok");
+  }else{
+    window.__parleHostUnlocked=false;
+    msg.classList.remove("show","ok");
+  }
+  applyHostGate();
+}
+["firstName","lastName"].forEach(id=>$(id).addEventListener("input",()=>{
+  if(!isHostIdentity()){$("hostPass").value="";$("hostPassMsg").classList.remove("show","ok");}
+  applyHostGate();
+}));
+$("hostPass").addEventListener("input",checkHostPass);
 $("profileOk").addEventListener("click",()=>{
   saveProfile();
   const error=$("profileError");
@@ -1032,6 +1098,7 @@ setInterval(()=>{
 },800);
 
 loadProfile();
+applyHostGate();
 renderSigns();
 updateRescueButton();
 if(profile.firstName&&profile.lastName&&profile.nationality){if(!openLinkTarget())showMenu();}else{showScreen("profile");}
@@ -1089,6 +1156,25 @@ body.live-mode #ttPanel{bottom:auto;left:64px;top:11.5dvh;width:min(400px,calc(1
 .ttKnower .ttLetter{width:46px;height:46px;border-radius:50%;background:#fff;color:#d6336c;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:1000;border:3px solid #fff;flex:none}
 #ttBanner .big{font-size:28px;line-height:1.25}
 #ttBanner .small{font-size:17px;margin-top:4px;white-space:pre-line;line-height:1.45}
+#ttLockCountdown{position:fixed;left:50%;top:34dvh;transform:translate(-50%,-100%);z-index:10008;display:none;width:min(560px,calc(100vw - 20px));pointer-events:none;font-family:system-ui,sans-serif}
+#ttLockCountdown.show{display:block}
+.ttLockCard{position:relative;overflow:hidden;text-align:center;color:#fff;border-radius:30px;padding:14px 22px 16px;background:radial-gradient(circle at 50% 0%,rgba(255,216,77,.34),transparent 46%),linear-gradient(135deg,rgba(8,10,38,.97),rgba(76,29,149,.95) 55%,rgba(131,24,67,.95));border:2px solid rgba(255,215,128,.98);box-shadow:0 0 0 4px rgba(255,215,128,.16),0 26px 64px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -18px 34px rgba(0,0,0,.28);backdrop-filter:blur(10px)}
+.ttLockCard:before{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.24) 42%,transparent 62%);transform:translateX(-125%);animation:ttLockShine 1.7s ease-in-out infinite;pointer-events:none}
+@keyframes ttLockShine{0%{transform:translateX(-125%)}55%,100%{transform:translateX(125%)}}
+.ttLockCard.tick{animation:ttLockTick .48s cubic-bezier(.2,1.65,.4,1)}
+@keyframes ttLockTick{0%{transform:scale(.84)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+.ttLockKicker{position:relative;font-size:clamp(15px,3.6vw,22px);line-height:1.15;letter-spacing:.16em;font-weight:1000;color:#ffe9a8;text-shadow:0 2px 12px rgba(255,183,0,.55)}
+.ttLockNum{position:relative;font-size:clamp(86px,19vw,140px);line-height:.92;font-weight:1000;letter-spacing:-.045em;background:linear-gradient(180deg,#fffbe0 0%,#ffe98a 28%,#ffd84d 48%,#ff9f1a 76%,#fff1a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 rgba(146,64,14,.9)) drop-shadow(0 16px 26px rgba(255,170,0,.38))}
+.ttLockLabel{position:relative;font-size:clamp(16px,4vw,25px);line-height:1.15;letter-spacing:.13em;font-weight:1000;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.55)}
+.ttLockLabel span{color:#fbcfe8;letter-spacing:.02em;font-size:.76em;white-space:nowrap}
+.ttLockBar{position:relative;height:10px;margin-top:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,233,168,.38);border-radius:99px;overflow:hidden}
+#ttLockBarFill{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ffd84d,#ff8a00,#ff5da2);box-shadow:0 0 18px rgba(255,216,77,.85);transition:width .85s linear}
+.ttLockDots{position:relative;display:flex;justify-content:center;gap:8px;margin-top:10px}
+.ttLockDots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.2);border:1px solid rgba(255,233,168,.55)}
+.ttLockDots i.on{background:#ffd84d;box-shadow:0 0 15px #ffd84d}
+@media(max-height:720px){.ttLockCard{padding:10px 18px 12px;border-radius:24px}.ttLockNum{font-size:clamp(64px,15vh,104px)}.ttLockBar{margin-top:8px}.ttLockDots{margin-top:7px}}
+@media(max-width:640px){.ttLockCard{padding:12px 16px 14px}.ttLockKicker{font-size:17px;letter-spacing:.11em;white-space:nowrap}.ttLockNum{font-size:clamp(88px,20vw,112px)}.ttLockLabel{font-size:18px;letter-spacing:.045em;white-space:nowrap}.ttLockLabel span{font-size:.7em}}
+
 #ttGift{pointer-events:none;position:fixed;left:16px;right:15vw;top:8.2dvh;z-index:10000;display:none;background:#fff;color:#16294d;border-radius:999px;text-align:center;padding:12px;font-weight:1000;font-size:18px;box-shadow:0 14px 34px rgba(0,0,0,.4);font-family:system-ui,sans-serif}
 #ttGift.show{display:block}
 #ttBombInfo{pointer-events:none;position:fixed;left:50%;top:8.2dvh;transform:translateX(-50%);z-index:10003;display:none;background:linear-gradient(90deg,#ff0050,#ff7a18);color:#fff;border:3px solid #fff;border-radius:999px;text-align:center;padding:12px 20px;font-weight:1000;font-size:19px;box-shadow:0 14px 34px rgba(0,0,0,.45);font-family:system-ui,sans-serif;max-width:94vw;animation:ttPop .35s ease}
@@ -1114,12 +1200,84 @@ body.live-mode #screenMenu .menuBtn span span{font-size:11px!important;line-heig
 body.live-mode #screenMenu .menuSmallGrid{grid-template-columns:repeat(3,1fr)!important;gap:7px!important;margin-top:9px!important}
 body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!important;line-height:1.25!important;margin-top:0!important;border-radius:14px!important}
 @media (max-width:640px){#ttDamageNum{font-size:28px}#ttDamageAvatar{width:68px;height:68px}#ttBombInfo{font-size:16px;top:7dvh}#ttDamage{top:20dvh}#ttToggle{width:46px;height:46px;padding:0;font-size:0}body:not(.live-mode) #ttToggle{bottom:calc(86px + env(safe-area-inset-bottom))}#ttToggle::before{content:'🎛️';font-size:22px}}
+/* Ilk bilenler manseti: gercek TikTok resmi yoksa bas harf cikar, sahte resim yok */
+#ttFirst{pointer-events:none;position:fixed;left:12px;right:15vw;top:7dvh;bottom:11dvh;z-index:10006;display:none;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+#ttFirst.show{display:flex}
+.ttFirstCard{width:min(640px,100%);max-height:100%;overflow:hidden;text-align:center;color:#fff;background:linear-gradient(160deg,rgba(7,26,77,.97),rgba(11,47,122,.97) 55%,rgba(7,26,77,.97));border:4px solid #ffd60a;border-radius:30px;padding:22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:ttFirstPop .38s ease-out;box-sizing:border-box}
+@keyframes ttFirstPop{from{transform:scale(.96) translateY(10px)}to{transform:scale(1) translateY(0)}}
+.ttFirstKicker{font-size:clamp(17px,2.6vw,25px);font-weight:1000;letter-spacing:1.5px;color:#ffd60a}
+.ttFirstAnswer{margin-top:8px;font-size:clamp(19px,3vw,28px);font-weight:1000;color:#bbf7d0;word-break:break-word}
+.ttFirstRank{font-size:clamp(64px,12vw,104px);line-height:1.02;font-weight:1000;text-shadow:0 6px 0 rgba(0,0,0,.25)}
+.ttFirstRank1{color:#ffd60a}.ttFirstRank2{color:#e9eef7}.ttFirstRank3{color:#ff9f43}
+.ttFirstAvatar{display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;background:linear-gradient(145deg,#1877f2,#7b2ff7);border:6px solid #fff;box-shadow:0 12px 34px rgba(0,0,0,.45);box-sizing:border-box}
+.ttFirstAvatar.big{width:clamp(122px,24vw,168px);height:clamp(122px,24vw,168px)}
+.ttFirstAvatar.small{width:68px;height:68px;border-width:4px;flex:0 0 68px}
+.ttFirstAvatar img{width:100%;height:100%;object-fit:cover;display:block}
+.ttFirstLetter{font-size:72px;font-weight:1000;line-height:1}
+.ttFirstAvatar.small .ttFirstLetter{font-size:32px}
+.ttFirstUser{font-size:clamp(34px,7.5vw,60px);line-height:1.08;font-weight:1000;word-break:break-word;margin-top:14px}
+.ttFirstNick{font-size:clamp(19px,3.8vw,28px);font-weight:850;opacity:.94;margin-top:5px;word-break:break-word}
+.ttFirstTitle{font-size:clamp(36px,7.5vw,62px);line-height:1.05;font-weight:1000;margin:6px 0 14px}
+.ttFirstRow{display:flex;align-items:center;gap:14px;text-align:left;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:20px;padding:10px 14px;margin:10px 0}
+.ttFirstRowRank{font-size:46px;font-weight:1000;min-width:92px;text-align:center;white-space:nowrap}
+.ttFirstRowName{font-size:clamp(22px,4.2vw,34px);font-weight:1000;word-break:break-word;line-height:1.1}
+.ttFirstRowNick{display:block;font-size:17px;font-weight:800;opacity:.9;margin-top:2px}
+.ttFirstMore{font-size:19px;font-weight:900;margin-top:10px;color:#dbeafe}
+.ttFirstPoints{font-size:16px;font-weight:800;margin-top:8px;color:#dbeafe;word-break:break-word}
+.ttFirstCta{margin-top:18px;background:#e63946;border:3px solid #fff;border-radius:18px;padding:15px 12px;font-size:clamp(23px,5vw,38px);line-height:1.15;font-weight:1000}
+.ttFirstCtaFr{display:block;margin-top:6px;font-size:clamp(16px,3.4vw,24px);font-weight:900}
+@media(max-width:640px){#ttFirst{left:10px;right:10px;top:6dvh;bottom:9dvh}.ttFirstCard{padding:18px 14px}.ttFirstRowRank{font-size:36px;min-width:74px}.ttFirstAvatar.small{width:58px;height:58px;flex-basis:58px}}
+@media(max-height:900px){.ttFirstCard{padding:16px 18px}.ttFirstTitle{font-size:44px;margin:4px 0 8px}.ttFirstAnswer{font-size:23px;margin-top:5px}.ttFirstRow{padding:7px 12px;margin:7px 0}.ttFirstRowRank{font-size:36px;min-width:78px}.ttFirstAvatar.small{width:52px;height:52px;flex-basis:52px}.ttFirstAvatar.small .ttFirstLetter{font-size:26px}.ttFirstRowName{font-size:30px}.ttFirstRowNick{font-size:15px}.ttFirstMore{font-size:17px;margin-top:6px}.ttFirstPoints{font-size:14px;margin-top:5px}.ttFirstCta{margin-top:12px;padding:11px 10px;font-size:30px}.ttFirstCtaFr{font-size:19px}.ttFirstRank{font-size:88px}.ttFirstAvatar.big{width:148px;height:148px}.ttFirstLetter{font-size:60px}.ttFirstUser{font-size:48px;margin-top:10px}.ttFirstNick{font-size:23px}}
+/* Kurtarma oyunu: begenen herkesin kutusu */
+#ttLikeBoxes{position:fixed;left:10px;right:15vw;bottom:11dvh;z-index:9998;display:none;pointer-events:none;font-family:system-ui,sans-serif;color:#fff;background:linear-gradient(160deg,rgba(7,26,77,.93),rgba(88,28,135,.93));border:3px solid rgba(255,214,10,.92);border-radius:22px;padding:9px;box-shadow:0 18px 44px rgba(0,0,0,.5);max-height:28dvh;overflow:hidden;box-sizing:border-box}
+#ttLikeBoxes.show{display:block}
+.ttLikeTitle{font-size:15px;font-weight:1000;text-align:center;color:#ffd60a;text-shadow:0 2px 8px rgba(0,0,0,.5);margin:0 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttLikeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.ttLikeBox{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.28);border-radius:16px;padding:5px 7px;min-width:0;position:relative}
+.ttLikeBox.leader{border-color:#ffd60a;background:rgba(255,214,10,.24)}
+.ttLikeBox.recent{animation:ttLikePop .45s ease}
+@keyframes ttLikePop{0%{transform:scale(.92)}55%{transform:scale(1.06)}100%{transform:scale(1)}}
+.ttLikeAvatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#1877f2,#7b2ff7);border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:1000;box-sizing:border-box}
+.ttLikeAvatar img{width:100%;height:100%;object-fit:cover;display:block}
+.ttLikeMain{flex:1;min-width:0;overflow:hidden}
+.ttLikeName{font-size:14.5px;font-weight:1000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttLikeCount{font-size:16.5px;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;font-weight:1000;color:#ffd60a;line-height:1.05;white-space:nowrap}
+.ttLikeBar{height:7px;background:rgba(0,0,0,.35);border-radius:99px;overflow:hidden;margin-top:4px}
+.ttLikeBar i{display:block;height:100%;background:linear-gradient(90deg,#ff0050,#ffb020);border-radius:99px;transition:width .3s}
+.ttLikeBarWrap{display:flex;align-items:center;gap:6px;margin-top:4px}.ttLikeBarWrap .ttLikeBar{flex:1;margin-top:0}.ttLikeProg{font-size:11.5px;font-weight:900;opacity:.95;white-space:nowrap}
+.ttLikeRank{position:absolute;top:-8px;left:-5px;background:#ff0050;border:2px solid #fff;border-radius:999px;padding:1px 7px;font-size:12px;font-weight:1000;box-shadow:0 5px 12px rgba(0,0,0,.35);z-index:2}
+#ttLikeBoxes.many .ttLikeGrid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+#ttLikeBoxes.many .ttLikeAvatar{width:34px;height:34px;flex-basis:34px;font-size:16px}
+#ttLikeBoxes.many .ttLikeName{font-size:13px}
+#ttLikeBoxes.many .ttLikeCount{font-size:16px}
+#ttLikeBoxes.lots .ttLikeGrid{grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:5px}
+#ttLikeBoxes.lots .ttLikeBox{padding:4px 6px;gap:5px;border-radius:13px}
+#ttLikeBoxes.lots .ttLikeAvatar{width:28px;height:28px;flex-basis:28px;font-size:13px;border-width:2px}
+#ttLikeBoxes.lots .ttLikeName{font-size:11.5px}
+#ttLikeBoxes.lots .ttLikeCount{font-size:14px}
+#ttLikeBoxes.lots .ttLikeProg{display:none}
+.ttLikeMore{text-align:center;font-size:13px;font-weight:1000;margin-top:6px;color:#dbeafe}
+.ttFirstLikeCount{margin-top:10px;font-size:clamp(30px,6vw,48px);font-weight:1000;color:#ffd60a;text-shadow:0 4px 0 #ff0050}
+.ttFirstBombCount{margin-top:4px;font-size:clamp(17px,3vw,23px);font-weight:900;color:#dbeafe}
+.ttFirstRowMain{flex:1;min-width:0}
+.ttFirstRowCount{font-size:clamp(22px,4vw,34px);font-weight:1000;color:#ffd60a;white-space:nowrap;text-align:right}
+.ttFirstRowCount small{display:block;font-size:13px;color:#fff}
+@media(orientation:landscape) and (min-width:700px){#ttLikeBoxes{left:16px;right:auto;width:min(610px,45vw);bottom:14px;max-height:31dvh}}
+@media(max-width:640px){#ttLikeBoxes{left:8px;right:13vw;bottom:10.5dvh;padding:7px}.ttLikeGrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.ttLikeTitle{font-size:14px}.ttLikeAvatar{width:34px;height:34px;flex-basis:34px}.ttLikeName{font-size:13.5px}.ttLikeCount{font-size:15px}}
+
+#ttAutoFlow{position:fixed;left:42.5vw;bottom:11.5dvh;transform:translate(-50%,14px);z-index:10007;width:max-content;max-width:calc(85vw - 24px);box-sizing:border-box;background:linear-gradient(135deg,rgba(8,10,38,.96),rgba(76,29,149,.96));color:#fff;border:2.5px solid #ffd60a;border-radius:999px;padding:11px 18px;font-family:system-ui,sans-serif;font-size:17px;font-weight:1000;text-align:center;box-shadow:0 16px 38px rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .25s ease,transform .25s ease}
+#ttAutoFlow.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){#ttAutoFlow{left:50%;bottom:76px;max-width:calc(100vw - 20px);font-size:15.5px;padding:10px 14px}}
+#ttNextQuestion{position:fixed;left:50%;bottom:18px;transform:translate(-50%,16px);z-index:10009;border:3px solid #fff;border-radius:999px;padding:14px 28px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-family:system-ui,sans-serif;font-size:19px;font-weight:1000;box-shadow:0 16px 38px rgba(0,0,0,.45);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+#ttNextQuestion.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#ttNextQuestion:disabled{opacity:.55}
+@media(max-width:640px){#ttNextQuestion{left:auto;right:12px;transform:translateY(16px);font-size:17px;padding:12px 20px}#ttNextQuestion.show{transform:translateY(0)}}
 </style>
 <button type="button" id="ttToggle" style="display:none" aria-label="TikTok panelini aç" title="TikTok paneli">🎛️ Panel</button>
 <div id="ttPanel">
  <button type="button" id="ttClose">✕ Kapat</button>
  <h3>🎛️ TikTok Katılım Paneli</h3>
- <p>Dil oyununda oylama <b>soru değişince otomatik başlar</b>: şıklı soruda <b>A, B, C, D</b> veya şıkkın adı, cümle sorusunda <b>eksik kelime</b>, vidalı oyunda <b>cevabın adı</b> yazılır. Oylar kartların / vidaların üstünde görünür.</p>
+ <p>Dil oyununda <b>soru açılınca otomatik akış başlar</b>: soru ve şıklar okunur, <b>okuma bitince 45 saniye</b> beklenir, cevaplar otomatik kilitlenir, 5 saniye geri sayımdan sonra cevap açılır. <b>Şıklar kilitli: yanlışlıkla dokunsan bile seçim olmaz, sayfa ilerlemez. Cevap açılınca çıkan ➡️ Yeni Soru düğmesiyle sen geçersin.</b> Şıklı soruda <b>A, B, C, D</b> veya şıkkın adı, cümle sorusunda <b>eksik kelime</b>, vidalı oyunda <b>cevabın adı</b> yazılır.</p>
  <input id="ttUser" placeholder="TikTok kullanıcı adın (@ olmadan)" autocomplete="off">
  <button class="ttBtn ttGreen" id="ttConnect">🔌 Yayına Bağlan<small>Önce bilgisayarında BASLAT açık olmalı</small></button>
  <div id="ttStatus">⚪ Bağlı değil. Test düğmeleri bağlantısız da çalışır.</div>
@@ -1131,18 +1289,23 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   <button class="ttBtn ttGray ttCorrect" data-correct="4">D · 4</button>
  </div>
  <button class="ttBtn ttPurple" id="ttStart">▶️ Oylamayı Başlat / Yenile<small>Dil oyununda otomatik; basarsan bu soruyu baştan başlatır</small></button>
- <button class="ttBtn ttPink" id="ttLock">🔒 Cevapları Kilitle<small>5 saniye geri sayım, sonra cevap ve bilenler tek tek</small></button>
+ <button class="ttBtn ttPink" id="ttLock">🔒 Cevapları Kilitle<small>Elle kilitlemek istersen; otomatik akış açıksa kendi kilitler</small></button>
+ <button class="ttBtn ttGreen" id="ttAutoToggle">🤖 Otomatik Soru Akışı: Açık<small>Soru açılınca okur, okuma bitince 45 sn bekler, kilitler</small></button>
+ <button class="ttBtn ttPurple" id="ttQuestionTest">🧪 Soru Akışı Testi<small>Açık soru varsa onu okur; yoksa örnek soruyla okuma + 45 sn + kilit testi yapar</small></button>
  <button class="ttBtn ttAmber" id="ttReset">🧹 Sıfırla</button>
  <p style="margin-bottom:2px"><b>Şık yazıları</b> (soru ekranı yoksa kullanılır):</p>
  <div class="ttOptInputs">
   <input class="ttOptText" value="Ekmek"><input class="ttOptText" value="Süt">
   <input class="ttOptText" value="Su"><input class="ttOptText" value="Kedi">
  </div>
- <p style="margin-bottom:2px"><b>💣 Kaçış oyunu izleyici bombası:</b> Yoruma yazan / beğenenlerden biri seçilir, resmi şekerin üstüne gelir. Seçilen <b>10 beğeni</b> yaparsa şeker bomba gibi patlar. <b>🌹 Gül</b> atanın resmi gelir, geri sayımla patlar, hasarı ekrana yazılır, adam ismini söyleyip teşekkür eder. <b>Normal oynayan kişiye de</b> adam ismiyle yardım ister, kilit ilerleyince ismiyle teşekkür eder.</p>
+ <p style="margin-bottom:2px"><b>❤️ Kurtarma oyunu beğeni kutuları:</b> Tek kişi yok. <b>Beğeni yapan herkesin kutusu çıkar</b>, resmi kendi şekerinin üstüne gelir, beğeni sayısı kutusunda yazar. Herkesin kendi <b>10 beğenisi</b> kendi bombasını patlatır. <b>🌹 Gül</b> atanın bombası geri sayımla patlar. <b>Oyun bitince en çok beğenenler 1. 2. 3. manşet olur</b>, beğeni sayıları gösterilir.</p>
  <div class="ttRow">
-  <button class="ttBtn ttPink" id="ttPickViewer">🎯 İzleyici Seç</button>
-  <button class="ttBtn ttGray" id="ttTestBombLike">❤️ Seçilene +10</button>
-  <button class="ttBtn ttGray" id="ttTestBombRose">🌹 Seçilen Gül</button>
+  <button class="ttBtn ttPink" id="ttPickViewer">❤️ 4 Kutu Testi</button>
+  <button class="ttBtn ttGray" id="ttTestBombLike">💣 +10 Patlat</button>
+ </div>
+ <div class="ttRow">
+  <button class="ttBtn ttGray" id="ttTestBombRose">🌹 Gül Testi</button>
+  <button class="ttBtn ttAmber" id="ttLikeHeadline">🏆 Manşet Testi</button>
  </div>
  <p style="margin-bottom:2px"><b>🐱 Kedi Oyunu (Kedi Ailesi):</b> Üstteki <b>taçlı kedi sensin</b>, sen nişan alıp bırakırsın. Alttaki kediler <b>takipçilerin</b>, üstlerinde resimleri ve adları yazar. Yoruma <b>KEDİ</b> veya <b>CHAT</b> yazan sıraya girer. <b>Sol / Orta / Sağ</b> yazarak yön oyu verirler. <b>20 beğeni</b> kedisini zıplatır, <b>🌹 Gül</b> kedisini büyütür, yeni takipçi altın kediyle öne geçer. İki takipçi birleşince büyük kedi birinin olur, öbürü sıraya geri girer.</p>
  <div class="ttRow">
@@ -1161,22 +1324,32 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
 </div>
 <div id="ttCards"><div id="ttCardsTitle">Yoruma A, B, C, D veya şıkkın adını yaz 👇</div><div class="ttGrid" id="ttGrid"></div></div>
 <div id="ttBanner"><div class="big" id="ttBannerBig"></div><div class="small" id="ttBannerSmall"></div></div>
+<div id="ttLockCountdown" aria-live="polite"><div class="ttLockCard"><div class="ttLockKicker">🔒 CEVAPLAR KİLİTLENDİ</div><div class="ttLockNum" id="ttLockNum">5</div><div class="ttLockLabel">CEVAP AÇILIYOR <span>· La réponse arrive</span></div><div class="ttLockBar"><i id="ttLockBarFill"></i></div><div class="ttLockDots"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<div id="ttFirst" aria-live="polite"></div>
 <div id="ttGift"></div>
+<div id="ttAutoFlow" aria-live="polite"></div>
+<button type="button" id="ttNextQuestion">➡️ Yeni Soru</button>
 <div id="ttBombInfo"></div>
+<div id="ttLikeBoxes" aria-live="polite"></div>
 <div id="ttDamage"><div id="ttDamageAvatar"><span id="ttDamageLetter">?</span><img id="ttDamageImg" alt=""></div><div><div id="ttDamageName"></div><div id="ttDamageNum"></div><div id="ttDamageSub"></div></div></div>
 <script id="parleTikTok2Js">
 (function(){
  var $=function(id){return document.getElementById(id)};
  var panel=$('ttPanel'),status=$('ttStatus'),logEl=$('ttLog');
+ function hostUnlocked(){return !!window.__parleHostUnlocked;}
  var votes={1:0,2:0,3:0,4:0},voted={},voteOrder=[],optionTexts=['','','',''],active=false,correct=0,likes=0,likeMilestone=0,ws=null;
  var voteKind='manual',voteSource='manual',voteKey='',voteAuto=false,voteSuppressedKey='',voteHidden=false,voteCorrectText='';
  var seenEvents={},pendingGiftStreaks={},lastChatKey='',lastChatAt=0;
- var points={},pics={};try{points=JSON.parse(localStorage.getItem('parleTtPoints')||'{}')}catch(e){}
- try{pics=JSON.parse(localStorage.getItem('parleTtPics')||'{}')||{}}catch(e){pics={}}
- function savePics(){try{var out={},keys=Object.keys(pics).slice(-200);keys.forEach(function(u){var v=String(pics[u]||'');if(v&&v.length<20000)out[u]=v});localStorage.setItem('parleTtPics',JSON.stringify(out))}catch(e){}}
+  var points={},pics={},names={};try{points=JSON.parse(localStorage.getItem('parleTtPoints')||'{}')}catch(e){}
+  try{pics=JSON.parse(localStorage.getItem('parleTtPics')||'{}')||{}}catch(e){pics={}}
+  function isFakePic(p){return /unavatar\.io|i\.pravatar\.cc/i.test(String(p||''));}
+  function realPic(u){var p=String(pics[u]||'');if(!p||isFakePic(p))return '';if(p.indexOf('//')===0)p='https:'+p;return /^(https?:\/\/|data:image\/)/.test(p)?p:'';}
+  Object.keys(pics).forEach(function(u){if(isFakePic(pics[u]))delete pics[u];});
+  function savePics(){try{var out={},keys=Object.keys(pics).slice(-200);keys.forEach(function(u){var v=String(pics[u]||'');if(v&&!isFakePic(v)&&v.length<20000)out[u]=v});localStorage.setItem('parleTtPics',JSON.stringify(out))}catch(e){}}
+  savePics();
  try{$('ttUser').value=localStorage.getItem('parleTtUser')||''}catch(e){}
  var liveBtn=$('btnLiveMode');
- function isLive(){try{return localStorage.getItem('parleLiveMode')==='1'}catch(e){return false}}
+ function isLive(){if(!hostUnlocked())return false;try{return localStorage.getItem('parleLiveMode')==='1'}catch(e){return false}}
  function applyLive(){
   var live=isLive();document.body.classList.toggle('live-mode',live);
   liveBtn.classList.toggle('on',live);
@@ -1187,6 +1360,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   if(q.get('live')==='1')localStorage.setItem('parleLiveMode','1');
   if(q.get('live')==='0')localStorage.setItem('parleLiveMode','0');}catch(e){}
  liveBtn.addEventListener('click',function(){
+  if(!hostUnlocked())return;
   try{localStorage.setItem('parleLiveMode',isLive()?'0':'1')}catch(e){}applyLive();
  });
  applyLive();
@@ -1218,7 +1392,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
  function langInfo(){
   try{
    var w=$('parleFrame').contentWindow;if(!w)return null;
-   return w.eval("(function(){try{if(typeof match==='undefined'||!match)return null;var qt=(typeof qType==='function')?qType():match.mode;var labels=[];try{labels=(match.opts||[]).map(function(i){return answerText(itemAt(i))})}catch(e){}var screws=[];try{if(match.mode==='yikim')screws=coopStage().screws.map(function(x){return coopScrewAnswer(x)})}catch(e){}var q='';try{q=document.getElementById('qWord').textContent||''}catch(e){}return{mode:match.mode,qt:qt,round:match.round,id:String(match.id||''),screen:(typeof curScreen!=='undefined'?curScreen:''),correct:(typeof match.correct==='number'?match.correct+1:0),revealed:!!match.revealed,myChoice:(match.myChoice===null||match.myChoice===undefined?null:match.myChoice+1),labels:labels,screws:screws,targetWord:match.targetWord||'',blankSentence:match.blankSentence||'',qWord:q,category:match.category,qid:(match.qids?match.qids[match.round]:'')}}catch(e){return null}})()");
+   return w.eval("(function(){try{if(typeof match==='undefined'||!match)return null;var qt=(typeof qType==='function')?qType():match.mode;var labels=[];try{labels=(match.opts||[]).map(function(i){return answerText(itemAt(i))})}catch(e){}var screws=[];try{if(match.mode==='yikim')screws=coopStage().screws.map(function(x){return coopScrewAnswer(x)})}catch(e){}var q='';try{q=document.getElementById('qWord').textContent||''}catch(e){}var ask='';try{ask=document.getElementById('qAsk').textContent||''}catch(e){}var pron='';try{pron=document.getElementById('qPron').textContent||''}catch(e){}var origin='';try{origin=(typeof myOrigin!=='undefined'?myOrigin:'')}catch(e){}var prompt='';try{prompt=(match.mode==='yikim'?coopScrewPrompt(coopStage().screws[match.correct]):promptText(curItem()))}catch(e){}return{mode:match.mode,qt:qt,round:match.round,id:String(match.id||''),screen:(typeof curScreen!=='undefined'?curScreen:''),correct:(typeof match.correct==='number'?match.correct+1:0),revealed:!!match.revealed,myChoice:(match.myChoice===null||match.myChoice===undefined?null:match.myChoice+1),labels:labels,screws:screws,targetWord:match.targetWord||'',blankSentence:match.blankSentence||'',qWord:q,qAsk:ask,qPron:pron,origin:origin,prompt:prompt,category:match.category,qid:(match.qids?match.qids[match.round]:'')}}catch(e){return null}})()");
   }catch(e){return null}
  }
  function voteLabel(n){
@@ -1239,12 +1413,13 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   return [info.mode,info.qt,info.id,info.round,info.qid,info.qWord,info.targetWord,(info.labels||[]).join('|'),(info.screws||[]).join('|')].join('::');
  }
  function startVoteFromGame(manual){
-  if(!langVisible())return false;
+  if(!hostUnlocked()||!langVisible())return false;
   var info=langInfo();
   if(!info||info.screen!=='scrGame')return false;
   var key=questionKey(info);
   if(info.revealed||info.myChoice!==null){
-   if(active&&key===voteKey){active=false;log('🗳️ Soru cevaplandı, oylar kapandı. Kilitleyip bilenleri gösterebilirsin.');}
+   if(key===voteKey&&autoFlowKey===key&&!lockDone){/* secim sizsa bile erken kilit yok; sure dolunca kilitlenecek */}
+   else if(active&&key===voteKey){active=false;log('🗳️ Soru cevaplandı, oylar kapandı. Kilitleyip bilenleri gösterebilirsin.');}
    else if(manual){status.textContent='⚠️ Bu soru cevaplanmış. Yeni soru gelince oylama otomatik başlayacak.';log('⚠️ Cevaplanmış soruda oylama başlatılmadı');}
    return true;
   }
@@ -1273,12 +1448,14 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   if(kind!=='abcd')ensureBadges();
   render();
   if(instruction)giftAlert(instruction);
+  scheduleAutoFlow(info,kind,labels,false);
   log(kind==='word'?'▶️ Kelime oylaması başladı: eksik kelimeyi yazın':
       kind==='screw'?'▶️ Vida oylaması başladı: cevabın adını yazın ('+labels.length+' vida)':
       '▶️ Oylama başladı: '+labels.map(function(t,i){return ['A','B','C','D'][i]+') '+t}).join(' · '));
   return true;
  }
  function startManualVote(){
+  if(!hostUnlocked())return false;
   clearLockTimers();
   voteKind='manual';voteSource='manual';voteKey='manual-'+Date.now();voteHidden=false;
   optionTexts=Array.prototype.map.call(document.querySelectorAll('.ttOptText'),function(e){return e.value||''});
@@ -1291,29 +1468,40 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
  }
  function voteWatch(){
   try{
+   applyOptionLock();
+   if(!hostUnlocked()){
+    hideNextQuestion();hideAutoPill();hideLockCountdown();hideFirstWinners();
+    if(active||autoFlowKey){active=false;clearAutoFlow(true);}
+    $('ttCards').classList.remove('show');$('ttBanner').classList.remove('show');
+    $('ttGift').classList.remove('show');$('ttFirst').classList.remove('show');
+    return;
+   }
    if(!langVisible()){
-    if(voteSource==='game'&&(active||$('ttCards').classList.contains('show')||$('ttBanner').classList.contains('show'))){
-     voteHidden=true;active=false;
-     $('ttCards').classList.remove('show');$('ttBanner').classList.remove('show');
+    hideNextQuestion();
+    if(voteSource==='game'&&(active||autoFlowKey||$('ttCards').classList.contains('show')||$('ttBanner').classList.contains('show')||$('ttLockCountdown').classList.contains('show'))){
+      voteHidden=true;active=false;clearAutoFlow(true);
+      $('ttCards').classList.remove('show');$('ttBanner').classList.remove('show');hideLockCountdown();$('ttFirst').classList.remove('show');
     }
     return;
    }
    var info=langInfo();
+   updateNextQuestion(info);
    if(voteHidden){
     if(info&&info.screen==='scrGame'&&questionKey(info)===voteKey&&!lockDone&&!info.revealed&&info.myChoice===null){
      voteHidden=false;active=true;ensureBadges();
      if(voteKind==='abcd'&&!acards().length){buildCards();$('ttCards').classList.add('show');}
-     render();return;
+     render();if(autoFlowOn&&!lockDone)scheduleAutoFlow(info,voteKind,optionTexts,false);return;
     }
     voteHidden=false;
    }
-   if(!(isLive()||voteAuto))return;
+   if(!(isLive()||voteAuto||autoFlowOn))return;
    if(!info||info.screen!=='scrGame'){
     if(active&&voteSource==='game')active=false;
     return;
    }
    if(info.revealed||info.myChoice!==null){
-    if(active&&questionKey(info)===voteKey){active=false;log('🗳️ Soru cevaplandı, oylar kapandı. Kilitleyip bilenleri gösterebilirsin.');}
+    if(questionKey(info)===voteKey&&autoFlowKey===voteKey&&!lockDone){/* erken kilit yok */}
+    else if(active&&questionKey(info)===voteKey){active=false;log('🗳️ Soru cevaplandı, oylar kapandı. Kilitleyip bilenleri gösterebilirsin.');}
     return;
    }
    var key=questionKey(info);
@@ -1354,15 +1542,17 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
  }
  function log(t){var d=document.createElement('div');d.textContent=t;logEl.prepend(d);while(logEl.children.length>14)logEl.lastChild.remove();}
  function giftAlert(t){
+  if(!hostUnlocked())return;
   var g=$('ttGift');g.textContent=t;g.classList.add('show');
   clearTimeout(giftAlert.t);giftAlert.t=setTimeout(function(){g.classList.remove('show')},4200);
  }
 
-  // ===== KAÇIŞ OYUNU: İZLEYİCİ BOMBASI =====
-  // İzleyicilerden biri seçilir, resmi şekerin üstüne gelir.
-  // Seçilen 10 beğeni yaparsa patlar. Gül atanın resmi gelir,
-  // geri sayımla patlar, hasarı ekrana yazılır, adam teşekkür eder.
-  var viewers={},selectedViewer=null,bombBusy=false,roseQueue=[],nextPickAt=0,lastSelectedUser='',lastBombAt=0,speechLockUntil=0;
+  // ===== KURTARMA OYUNU: HERKESIN BEGENI KUTUSU =====
+  // Tek kisi yok: begenen herkesin kutusu cikar, resmi kendi
+  // sekerine gelir. Herkesin kendi 10 begenisi kendi bombasini
+  // patlatir. Oyun bitince en cok begenen 1. 2. 3. manset olur.
+  var viewers={},selectedViewer=null,bombBusy=false,roseQueue=[],lastBombAt=0,speechLockUntil=0;
+  var rescueLikes={},rescueLikeQueue=[],rescueEndShown=false,rescueEndAt=0,rescueEndInactiveSeen=false,rescueBoardWasActive=false,rescueSessionStarted=false,rescueLevelKey='',rescueHeadlineTimers=[],likeBoxRenderTimer=null,likeBoxRecentUser='',likeBoxLastSig='';
   var playerBoardActive=false,playerLastHelpAt=0,playerLastThanksAt=0,playerHelpCount=0,playerThanksCount=0,playerLastLockPct=null,playerLastLockCount=null,playerThanksBasePct=null,playerSpeechText='',playerSpeechUntil=0,playerWinSaid=false,playerLoseSaid=false;
   var damageTotals={};try{damageTotals=JSON.parse(localStorage.getItem('parleTtDamage')||'{}')}catch(e){}
   function rescueVisible(){var f=$('rescueFrame');return !!(f&&f.style.display==='block')}
@@ -1430,6 +1620,10 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
     +'.ttViewerBadge .vbCount{position:absolute;top:-9px;right:-7px;background:#ff0050;color:#fff;border:3px solid #fff;border-radius:999px;padding:2px 9px;font-weight:1000;font-size:17px;box-shadow:0 6px 16px rgba(0,0,0,.4);white-space:nowrap}'
     +'.ttViewerBadge .vbName{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:#111827;color:#fff;border:2px solid #ffd84d;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:1000;max-width:135%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     +'.ttViewerBadge .vbCd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:66px;font-weight:1000;color:#fff;text-shadow:0 4px 0 #ff0050,0 10px 26px rgba(0,0,0,.65)}'
+    +'.ttViewerBadge.ttManyBadges .vbRing{width:72%;height:72%;border-width:3px}'
+    +'.ttViewerBadge.ttManyBadges .vbCount{font-size:12px;padding:1px 6px;top:-7px;right:-5px}'
+    +'.ttViewerBadge.ttManyBadges .vbName{font-size:10px;padding:0 6px;bottom:-8px}'
+    +'.ttViewerBadge.ttManyBadges .vbLetter{font-size:20px}'
     +'@keyframes vbPulse{from{transform:scale(.93)}to{transform:scale(1.06)}}'
     +'.ttBoom{position:absolute;inset:-20%;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:56px;animation:ttBoomA .9s ease-out forwards}'
     +'@keyframes ttBoomA{0%{transform:scale(.3) rotate(-14deg);opacity:0}25%{opacity:1}100%{transform:scale(1.75) rotate(12deg);opacity:0}}'
@@ -1437,41 +1631,320 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
     +'@keyframes ttShakeA{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px)}40%{transform:translate(7px,-3px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(5px,2px)}}';
    doc.head.appendChild(st);
   }
-  function avatarSrc(user){return pics[user]||('https://unavatar.io/tiktok/'+encodeURIComponent(user)+'?fallback=false');}
-  function attachBadge(){
-   if(!selectedViewer)return;
-   var doc=rescueDoc();if(!doc)return;
-   ensureBombStyle(doc);
-   if(!selectedViewer.tile||!doc.contains(selectedViewer.tile)||!tileBreakable(selectedViewer.tile)){
-    selectedViewer.tile=randomTile(doc);
+  function avatarSrc(user){return realPic(user);}
+  function rescueLikeEntry(user){
+   if(!rescueLikes[user])rescueLikes[user]={total:0,progress:0,bombs:0,roses:0,firstAt:Date.now(),lastAt:Date.now(),tileEl:null};
+   return rescueLikes[user];
+  }
+  function rescueLikeList(onlyLikes){
+   return Object.keys(rescueLikes).map(function(u){
+    var e=rescueLikes[u];
+    return {user:u,total:e.total,progress:e.progress,bombs:e.bombs,roses:e.roses,firstAt:e.firstAt};
+   }).filter(function(x){return onlyLikes?x.total>0:(x.total>0||x.roses>0);})
+    .sort(function(a,b){return b.total-a.total||b.bombs-a.bombs||b.roses-a.roses||a.firstAt-b.firstAt;});
+  }
+  function likeAvatar(user){
+   var wrap=document.createElement('span');wrap.className='ttLikeAvatar';
+   var letter=document.createElement('span');letter.textContent=(user.charAt(0)||'?').toLocaleUpperCase('tr-TR');
+   var src=realPic(user);
+   if(src){
+    var img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';
+    img.onerror=function(){if(img.parentNode)img.parentNode.replaceChild(letter,img);};
+    img.src=src;wrap.appendChild(img);
+   }else wrap.appendChild(letter);
+   return wrap;
+  }
+  function renderLikeBoxes(recentUser){
+   var el=$('ttLikeBoxes');if(!el)return;
+   var list=rescueLikeList(false);
+   var boardActive=!!rescueDoc();
+   var hasBoard=!!rescueRawDoc();
+   var sig=list.map(function(x){return x.user+':'+x.total+':'+x.progress+':'+x.roses+':'+(realPic(x.user)?1:0);}).join('|')+'#'+(rescueVisible()?1:0)+'#'+(boardActive?1:0)+'#'+(hasBoard?1:0);
+   if(!recentUser&&sig===likeBoxLastSig)return;
+   likeBoxLastSig=sig;
+   if(!hostUnlocked()||!rescueVisible()||(!list.length&&!boardActive)||(list.length&&!hasBoard)){el.classList.remove('show');el.innerHTML='';return;}
+   el.className='show'+(list.length>18?' lots':(list.length>8?' many':''));
+   el.innerHTML='';
+   var title=document.createElement('div');title.className='ttLikeTitle';
+   title.textContent=list.length?('❤️ BEĞENİ KUTULARI · '+list.length+' kişi · 10 = 💣'):'❤️ Beğeni yap, kutun çıksın! · 10 = 💣';
+   el.appendChild(title);
+   if(!list.length)return;
+   var grid=document.createElement('div');grid.className='ttLikeGrid';el.appendChild(grid);
+   var shown=list.slice(0,60);
+   shown.forEach(function(item,i){
+    var box=document.createElement('div');
+    box.className='ttLikeBox'+(i===0?' leader':'')+(item.user===recentUser?' recent':'');
+    var rank=document.createElement('span');rank.className='ttLikeRank';
+    rank.textContent=i<3?['🥇 1.','🥈 2.','🥉 3.'][i]:('#'+(i+1));
+    box.appendChild(rank);
+    box.appendChild(likeAvatar(item.user));
+    var main=document.createElement('div');main.className='ttLikeMain';
+    var name=document.createElement('div');name.className='ttLikeName';name.textContent='@'+item.user;main.appendChild(name);
+    var count=document.createElement('div');count.className='ttLikeCount';
+    count.textContent='❤️ '+item.total+(item.bombs?' · 💣'+item.bombs:'')+(item.roses?' · 🌹'+item.roses:'');main.appendChild(count);
+    var barWrap=document.createElement('div');barWrap.className='ttLikeBarWrap';
+    var bar=document.createElement('div');bar.className='ttLikeBar';
+    var fill=document.createElement('i');fill.style.width=(item.progress*10)+'%';bar.appendChild(fill);barWrap.appendChild(bar);
+    var prog=document.createElement('span');prog.className='ttLikeProg';prog.textContent=item.progress+'/10';barWrap.appendChild(prog);
+    main.appendChild(barWrap);
+    box.appendChild(main);
+    grid.appendChild(box);
+   });
+   if(list.length>shown.length){
+    var more=document.createElement('div');more.className='ttLikeMore';
+    more.textContent='+'+(list.length-shown.length)+' kişi daha beğendi 👏';
+    el.appendChild(more);
    }
-   var tile=selectedViewer.tile;if(!tile)return;
+  }
+  function renderLikeBoxesSoon(user){
+   if(user)likeBoxRecentUser=user;
+   if(likeBoxRenderTimer)return;
+   likeBoxRenderTimer=setTimeout(function(){
+    likeBoxRenderTimer=null;
+    var u=likeBoxRecentUser;likeBoxRecentUser='';
+    renderLikeBoxes(u);
+   },90);
+  }
+  function randomFreeTile(doc,user){
+   var occupied={};
+   Object.keys(rescueLikes).forEach(function(u){
+    if(u===user)return;
+    var t=rescueLikes[u].tileEl,p=t?tilePos(t):null;
+    if(p)occupied[p.r+','+p.c]=u;
+   });
+   var tiles=Array.prototype.slice.call(doc.querySelectorAll('.tile-pos')).filter(function(t){
+    if(!tileBreakable(t))return false;
+    var p=tilePos(t);
+    return p&&!occupied[p.r+','+p.c];
+   });
+   if(!tiles.length)return null;
+   var mid=tiles.filter(function(t){var p=tilePos(t);return p&&p.r>=1&&p.r<=5&&p.c>=1&&p.c<=5});
+   var pool=mid.length?mid:tiles;
+   return pool[Math.floor(Math.random()*pool.length)];
+  }
+  function attachBadgeFor(user){
+   var entry=rescueLikes[user];if(!entry)return false;
+   var doc=rescueDoc();if(!doc)return false;
+   ensureBombStyle(doc);
+   var tile=entry.tileEl;
+   var oldBadge=tile&&doc.contains(tile)?tile.querySelector('.ttViewerBadge'):null;
+   if(!tile||!doc.contains(tile)||!tileBreakable(tile)||(oldBadge&&oldBadge.getAttribute('data-user')!==user)){
+    tile=randomFreeTile(doc,user);
+    entry.tileEl=tile;
+   }
+   if(!tile)return false;
    tile.style.zIndex='40';
    var badge=tile.querySelector('.ttViewerBadge');
-   if(!badge||badge.getAttribute('data-user')!==selectedViewer.user){
+   var pic=realPic(user);
+   if(!badge||badge.getAttribute('data-user')!==user||badge.getAttribute('data-pic')!==pic){
     if(badge)badge.remove();
-    badge=doc.createElement('div');badge.className='ttViewerBadge';badge.setAttribute('data-user',selectedViewer.user);
+    badge=doc.createElement('div');badge.className='ttViewerBadge';
+    badge.setAttribute('data-user',user);badge.setAttribute('data-pic',pic);
     var ring=doc.createElement('span');ring.className='vbRing';
-    var letter=doc.createElement('span');letter.className='vbLetter';letter.textContent=(selectedViewer.user.charAt(0)||'?').toUpperCase();
-    var img=doc.createElement('img');img.alt='';img.referrerPolicy='no-referrer';
-    img.onerror=function(){if(img.parentNode)img.parentNode.replaceChild(letter,img);};
-    img.src=avatarSrc(selectedViewer.user);ring.appendChild(img);badge.appendChild(ring);
+    var letter=doc.createElement('span');letter.className='vbLetter';letter.textContent=(user.charAt(0)||'?').toLocaleUpperCase('tr-TR');
+    if(pic){
+     var img=doc.createElement('img');img.alt='';img.referrerPolicy='no-referrer';
+     img.onerror=function(){if(img.parentNode)img.parentNode.replaceChild(letter,img);};
+     img.src=pic;ring.appendChild(img);
+    }else ring.appendChild(letter);
+    badge.appendChild(ring);
     var cnt=doc.createElement('span');cnt.className='vbCount';badge.appendChild(cnt);
-    var nm=doc.createElement('span');nm.className='vbName';nm.textContent='@'+selectedViewer.user;badge.appendChild(nm);
+    var nm=doc.createElement('span');nm.className='vbName';nm.textContent='@'+user;badge.appendChild(nm);
     var cd=doc.createElement('span');cd.className='vbCd';badge.appendChild(cd);
     tile.appendChild(badge);
    }
-   badge.querySelector('.vbCount').textContent=selectedViewer.countdown?('🌹 '+selectedViewer.countdown):('❤️ '+Math.min(selectedViewer.likes,10)+'/10');
-   badge.querySelector('.vbCd').textContent=selectedViewer.countdown?selectedViewer.countdown:'';
+   badge.className='ttViewerBadge'+(Object.keys(rescueLikes).length>4?' ttManyBadges':'');
+   var countdown=(selectedViewer&&selectedViewer.user===user)?selectedViewer.countdown:0;
+   badge.querySelector('.vbCount').textContent=countdown?('🌹 '+countdown):('❤️ '+entry.progress+'/10');
+   badge.querySelector('.vbCd').textContent=countdown?countdown:'';
+   if(selectedViewer&&selectedViewer.user===user){selectedViewer.tile=tile;selectedViewer.likes=entry.progress;}
+   return true;
   }
-  function clearBadge(){
+  function attachBadge(){if(selectedViewer)attachBadgeFor(selectedViewer.user);}
+  function attachAllBadges(){
+   try{
+    var doc=$('rescueFrame').contentDocument;
+    if(doc)Array.prototype.forEach.call(doc.querySelectorAll('.ttViewerBadge'),function(b){
+     if(!rescueLikes[b.getAttribute('data-user')]){
+      if(b.parentNode)b.parentNode.style.zIndex='';
+      b.remove();
+     }
+    });
+   }catch(e){}
+   Object.keys(rescueLikes).forEach(function(u){attachBadgeFor(u);});
+  }
+  function clearBadge(user){
    try{
     var doc=$('rescueFrame').contentDocument;if(!doc)return;
-    var b=doc.querySelector('.ttViewerBadge');
-    if(b){if(b.parentNode)b.parentNode.style.zIndex='';b.remove();}
+    var badges=user?doc.querySelectorAll('.ttViewerBadge[data-user="'+user+'"]'):doc.querySelectorAll('.ttViewerBadge');
+    Array.prototype.forEach.call(badges,function(b){
+     if(b.parentNode)b.parentNode.style.zIndex='';
+     b.remove();
+    });
+   }catch(e){}
+   if(user){if(rescueLikes[user])rescueLikes[user].tileEl=null;}
+   else Object.keys(rescueLikes).forEach(function(u){rescueLikes[u].tileEl=null;});
+  }
+  function resetRescueLikes(reason){
+   rescueLikes={};rescueLikeQueue=[];roseQueue=[];
+   selectedViewer=null;bombBusy=false;likeBoxLastSig='';
+   clearBadge();renderLikeBoxes();
+   if(reason)log('❤️ '+reason);
+  }
+  function hideRescueHeadline(){
+   rescueHeadlineTimers.forEach(function(t){clearTimeout(t);});
+   rescueHeadlineTimers=[];
+   hideFirstWinners();
+  }
+  function rescueEndLine(kind){
+   return kind==='won'?'🎉 Adam kurtuldu! / Il est sauvé !':'💪 Bu sefer olmadı / Pas cette fois !';
+  }
+  function rescueHeadlineCard(item,i,kind){
+   var card=document.createElement('div');card.className='ttFirstCard';
+   function add(cls,txt){var el=document.createElement('div');el.className=cls;el.textContent=txt;card.appendChild(el);return el;}
+   add('ttFirstKicker','❤️ EN ÇOK BEĞENENLER ❤️');
+   add('ttFirstAnswer',rescueEndLine(kind));
+   add('ttFirstRank ttFirstRank'+(i+1),firstRank(i));
+   card.appendChild(firstAvatar(item.user,'big'));
+   add('ttFirstUser','@'+item.user);
+   if(names[item.user])add('ttFirstNick',names[item.user]);
+   add('ttFirstLikeCount','❤️ '+item.total+' beğeni');
+   if(item.bombs)add('ttFirstBombCount','💣 '+item.bombs+' bomba patlattı');
+   return card;
+  }
+  function rescueHeadlineSummary(list,kind,totalLikes){
+   var card=document.createElement('div');card.className='ttFirstCard';
+   function add(cls,txt){var el=document.createElement('div');el.className=cls;el.textContent=txt;card.appendChild(el);return el;}
+   add('ttFirstKicker','🎉 TEBRİKLER / FÉLICITATIONS 🎉');
+   add('ttFirstTitle','EN ÇOK BEĞENENLER');
+   add('ttFirstAnswer',rescueEndLine(kind));
+   list.slice(0,3).forEach(function(item,i){
+    var row=document.createElement('div');row.className='ttFirstRow';
+    var rank=document.createElement('div');rank.className='ttFirstRowRank ttFirstRank'+(i+1);rank.textContent=firstRank(i);row.appendChild(rank);
+    row.appendChild(firstAvatar(item.user,'small'));
+    var main=document.createElement('div');main.className='ttFirstRowMain';
+    var name=document.createElement('div');name.className='ttFirstRowName';name.textContent='@'+item.user;main.appendChild(name);
+    if(names[item.user]){var nick=document.createElement('span');nick.className='ttFirstRowNick';nick.textContent=names[item.user];main.appendChild(nick);}
+    row.appendChild(main);
+    var count=document.createElement('div');count.className='ttFirstRowCount';
+    count.textContent='❤️ '+item.total;
+    var small=document.createElement('small');small.textContent='beğeni'+(item.bombs?' · 💣 '+item.bombs:'');count.appendChild(small);
+    row.appendChild(count);
+    card.appendChild(row);
+   });
+   if(list.length>3)add('ttFirstMore','ve '+(list.length-3)+' kişi daha beğendi 👏');
+   add('ttFirstPoints','Toplam ❤️ '+totalLikes+' beğeni · '+list.length+' kişi');
+   var cta=add('ttFirstCta','⚡ Bir sonraki oyunda sen de beğen, kutun çıksın!');
+   var fr=document.createElement('span');fr.className='ttFirstCtaFr';
+   fr.textContent='Like au prochain jeu pour avoir ta boîte !';
+   cta.appendChild(fr);
+   return card;
+  }
+  function showRescueLikeHeadline(kind,preview){
+   if(!hostUnlocked())return false;
+   var list=rescueLikeList(true);
+   var totalLikes=list.reduce(function(s,x){return s+x.total;},0);
+   if(!preview){
+    rescueLikeQueue=[];rescueLikes={};likeBoxLastSig='';
+    clearBadge();renderLikeBoxes();
+   }
+   if(!list.length){log('🏆 Oyun bitti ama beğeni yapan olmadı');return false;}
+   hideRescueHeadline();
+   var el=$('ttFirst');if(!el)return false;
+   var top=list.slice(0,3);
+   top.forEach(function(item,i){
+    rescueHeadlineTimers.push(setTimeout(function(){
+     el.innerHTML='';el.appendChild(rescueHeadlineCard(item,i,kind));el.classList.add('show');
+    },i*1900));
+   });
+   rescueHeadlineTimers.push(setTimeout(function(){
+    el.innerHTML='';el.appendChild(rescueHeadlineSummary(list,kind,totalLikes));el.classList.add('show');
+   },top.length*1900));
+   rescueHeadlineTimers.push(setTimeout(function(){hideRescueHeadline();},top.length*1900+5600));
+   log('🏆 En çok beğenenler: '+top.map(function(x,i){return (i+1)+'. @'+x.user+' ❤️ '+x.total;}).join(' · '));
+   return true;
+  }
+  function rescueRawDoc(){
+   try{
+    var f=$('rescueFrame');
+    if(!f||f.style.display==='none'||!f.contentDocument)return null;
+    var doc=f.contentDocument;
+    return doc.querySelectorAll('.tile-pos').length>=20?doc:null;
+   }catch(e){return null;}
+  }
+  function rescueEndKind(doc){
+   if(!doc)return '';
+   var bubble=doc.querySelector('.speech-bubble');
+   var bt=bubble?bubble.textContent:'';
+   if(/Kurtuldum!|Geçtim! Arkamdan|Başardık! Tehlike/.test(bt))return 'won';
+   if(/Gücüm bitti|Biraz nefes/.test(bt))return 'lost';
+   var panels=doc.querySelectorAll('.card-in.panel'),i;
+   for(i=0;i<panels.length;i++){
+    var cs=doc.defaultView?doc.defaultView.getComputedStyle(panels[i]):null;
+    if(cs&&(cs.display==='none'||cs.visibility==='hidden'))continue;
+    var txt=panels[i].innerText||'';
+    if(txt.indexOf('Geçti ve Arkasından Kapattı')>=0||txt.indexOf('Sonunda Evde')>=0)return 'won';
+    if(txt.indexOf('Gücü Tükendi')>=0)return 'lost';
+   }
+   return '';
+  }
+  function attachRescueResetWatcher(){
+   try{
+    var doc=$('rescueFrame').contentDocument;
+    if(!doc||doc.__ttLikeResetWatcher)return;
+    doc.__ttLikeResetWatcher=true;
+    doc.addEventListener('click',function(ev){
+     var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;
+     if(!b)return;
+     var t=(b.innerText||'').trim();
+     if(/Bu Yeri Yeniden Dene|Recommencer ce lieu/.test(t)){
+      setTimeout(function(){resetRescueLikes('oyun yeniden başladı, beğeni kutuları sıfırlandı');},60);
+     }
+    },true);
    }catch(e){}
   }
+  function processLikeBombQueue(){
+   if(bombBusy||roseQueue.length||!rescueLikeQueue.length)return;
+   if(!rescueDoc())return;
+   var user=rescueLikeQueue.shift();
+   explodeViewer('like',user,1,false);
+  }
+  function rescueLikeWatch(){
+   if(!hostUnlocked()||!rescueVisible()){
+    var box=$('ttLikeBoxes');if(box)box.classList.remove('show');
+    return;
+   }
+   attachRescueResetWatcher();
+   var doc=rescueRawDoc();
+   var boardActive=!!rescueDoc();
+   var badge=doc?doc.querySelector('.level-badge'):null;
+   var key=badge?(badge.innerText||'').replace(/\s+/g,' ').trim():'';
+   if(doc&&!rescueEndShown){
+    var kind=rescueEndKind(doc);
+    if(kind&&(rescueBoardWasActive||boardActive||Object.keys(rescueLikes).length)){
+     rescueEndShown=true;rescueEndAt=Date.now();rescueEndInactiveSeen=false;
+     showRescueLikeHeadline(kind,false);
+    }
+   }
+   if(boardActive&&key){
+    if(rescueLevelKey&&key!==rescueLevelKey&&rescueSessionStarted&&!rescueEndShown){
+     resetRescueLikes('yeni yer başladı, beğeni kutuları sıfırlandı');
+    }
+    rescueLevelKey=key;rescueSessionStarted=true;
+   }
+   if(boardActive&&!rescueBoardWasActive){
+    if(rescueEndShown&&rescueEndInactiveSeen){
+     rescueEndShown=false;rescueEndInactiveSeen=false;
+     log('❤️ Yeni kurtarma oyunu başladı, beğeni kutuları sayıyor');
+    }
+    renderLikeBoxes();attachAllBadges();processLikeBombQueue();
+   }
+   if(rescueEndShown&&!boardActive)rescueEndInactiveSeen=true;
+   rescueBoardWasActive=boardActive;
+   renderLikeBoxes();
+  }
   function bombInfo(t,ms){
+   if(!hostUnlocked())return;
    var el=$('ttBombInfo');el.textContent=t;el.classList.add('show');
    clearTimeout(bombInfo.t);bombInfo.t=setTimeout(function(){el.classList.remove('show')},ms||4200);
   }
@@ -1580,6 +2053,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
    return m?+m[1]:null;
   }
   function playerWatch(){
+   if(!hostUnlocked())return;
    try{
     var info=playerInfo();if(!info.name)return;
     var bubble=speechBubbleEl();
@@ -1654,8 +2128,8 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   }
   function registerViewer(user){
    if(!user||user==='izleyici')return;
-   viewers[user]={pic:pics[user]||'',last:Date.now()};
-   if(pics[user])savePics();
+    viewers[user]={pic:realPic(user),last:Date.now()};
+    if(realPic(user))savePics();
   }
   function viewerPool(){
    var now=Date.now();
@@ -1663,38 +2137,37 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   }
   function selectViewer(user,announce){
    var doc=rescueDoc();if(!doc)return false;
-   clearBadge();
-   selectedViewer={user:user,likes:0,tile:randomTile(doc),at:Date.now(),countdown:0};
-   lastSelectedUser=user;
-   attachBadge();
-   if(announce!==false){
-    bombInfo('🎯 @'+user+' seçildi! 10 beğeni yap, patlasın ❤️');
-    setSpeech('@'+user+', 10 beğeni yap, patlat! ❤️');
-    log('🎯 Seçilen izleyici: @'+user);
+   var entry=rescueLikeEntry(user);
+   selectedViewer={user:user,likes:entry.progress,tile:entry.tileEl||null,at:Date.now(),countdown:0};
+   attachBadgeFor(user);
+   if(announce){
+    bombInfo('🎯 @'+user+' bombası hazır! ❤️ '+entry.total);
+    setSpeech('@'+user+', bomban hazır! ❤️');
+    log('🎯 Bomba sahibi: @'+user);
    }
    return true;
   }
-  function pickRandomViewer(){
-   var pool=viewerPool();if(!pool.length)return false;
-   var others=pool.filter(function(u){return u!==lastSelectedUser});
-   var list=others.length?others:pool;
-   return selectViewer(list[Math.floor(Math.random()*list.length)]);
-  }
   function viewerLike(user,count){
    registerViewer(user);
-   if(bombBusy)return;
-   if(!rescueDoc()){
-    if(rescueVisible()&&selectedViewer&&selectedViewer.user===user)selectedViewer.likes+=(count||1);
-    return;
+   if(!rescueVisible())return;
+   var n=Math.max(1,parseInt(count,10)||1);
+   var entry=rescueLikeEntry(user);
+   var isNew=entry.total===0&&entry.roses===0;
+   entry.total+=n;entry.progress+=n;entry.lastAt=Date.now();
+   if(isNew)log('❤️ @'+user+' beğeni kutusu açıldı');
+   var earned=Math.floor(entry.progress/10);
+   if(earned>0){
+    entry.progress%=10;entry.bombs+=earned;
+    for(var i=0;i<earned&&rescueLikeQueue.length<24;i++)rescueLikeQueue.push(user);
+    if(earned>1)log('💣 @'+user+' '+earned+' bomba kazandı');
    }
-   if(!selectedViewer){selectViewer(user);if(!selectedViewer)return;}
-   if(selectedViewer.user!==user)return;
-   selectedViewer.likes+=(count||1);
-   attachBadge();
-   if(selectedViewer.likes>=10)explodeViewer('like',user,1,false);
+   renderLikeBoxesSoon(user);
+   attachBadgeFor(user);
+   processLikeBombQueue();
   }
   function viewerRose(user,count){
    registerViewer(user);
+   if(rescueVisible()){rescueLikeEntry(user);renderLikeBoxesSoon(user);attachBadgeFor(user);}
    if(!rescueDoc()){
     if(rescueVisible()){
      if(roseQueue.length<5)roseQueue.push({user:user,count:count||1});
@@ -1713,6 +2186,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   }
   function startRose(user,count){
    bombBusy=true;
+   var roseEntry=rescueLikeEntry(user);roseEntry.roses+=(count||1);roseEntry.lastAt=Date.now();renderLikeBoxesSoon(user);
    if(!selectedViewer||selectedViewer.user!==user)selectViewer(user,false);
    if(!selectedViewer){bombBusy=false;return;}
    selectedViewer.countdown=3;attachBadge();
@@ -1822,8 +2296,8 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
    var el=$('ttDamage');
    var img=$('ttDamageImg'),letter=$('ttDamageLetter');
    letter.textContent=(user.charAt(0)||'?').toUpperCase();
-   img.style.display='';img.onerror=function(){img.style.display='none';};
-   img.src=avatarSrc(user);
+    img.onerror=function(){img.style.display='none';};
+    var avatarUrl=avatarSrc(user);if(avatarUrl){img.style.display='';img.src=avatarUrl;}else{img.removeAttribute('src');img.style.display='none';}
    $('ttDamageName').textContent='@'+user;
    $('ttDamageNum').textContent='💥 '+points+' HASAR!';
    $('ttDamageSub').textContent=sub;
@@ -1837,7 +2311,8 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
    if(!alreadyBusy)bombBusy=true;
    if(!selectedViewer||selectedViewer.user!==user)selectViewer(user,false);
    attachBadge();
-   var center=selectedViewer?selectedViewer.tile:randomTile(doc);
+   var likeEntry=rescueLikeEntry(user);
+   var center=likeEntry.tileEl||(selectedViewer?selectedViewer.tile:randomTile(doc));
    var pos=center?tilePos(center):{r:3,c:3};
    if(!pos)pos={r:3,c:3};
    var before=lockPct(doc);
@@ -1845,12 +2320,12 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
    var points=(kind==='rose'?250:100)+breaks*30;
    if(kind==='rose')points*=Math.min(count||1,3);
    boomVisual(doc,center);boomSound();
-   showDamage(user,points,kind==='rose'?'🌹 Gül bombası! Kilit ilerliyor…':'❤️ 10 beğeni bombası! Kilit ilerliyor…');
+   showDamage(user,points,kind==='rose'?'🌹 Gül bombası! Kilit ilerliyor…':('❤️ 10 beğeni bombası! Toplam ❤️ '+likeEntry.total));
    speakThanks(user,kind);
    log('💥 @'+user+' '+points+' hasar verdi ('+(kind==='rose'?'gül':'10 beğeni')+')');
    damageTotals[user]=(damageTotals[user]||0)+points;
    try{localStorage.setItem('parleTtDamage',JSON.stringify(damageTotals))}catch(e){}
-   clearBadge();
+   clearBadge(user);
    var targets=[pos];
    if(kind==='rose'){
     targets.push({r:pos.r,c:pos.c>0?pos.c-1:pos.c+1});
@@ -1868,10 +2343,13 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
       clearTimeout(showDamage.t);
       showDamage.t=setTimeout(function(){$('ttDamage').classList.remove('show')},3200);
      }
-     selectedViewer=null;bombBusy=false;nextPickAt=Date.now()+3500;
+     selectedViewer=null;bombBusy=false;
+     renderLikeBoxes();attachAllBadges();
      if(roseQueue.length){
       var q=roseQueue.shift();
       setTimeout(function(){viewerRose(q.user,q.count)},700);
+     }else if(rescueLikeQueue.length){
+      setTimeout(processLikeBombQueue,650);
      }
     },950);
    }
@@ -1885,28 +2363,23 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   }
   var bombTestNames=['ayse','mehmet','claire','hugo','zeynep','lea'],bombTestIdx=0;
   function ensureTestViewer(){
-   if(selectedViewer)return selectedViewer.user;
-   if(viewerPool().length&&pickRandomViewer())return selectedViewer.user;
-   var u=bombTestNames[bombTestIdx%bombTestNames.length];bombTestIdx++;
-   pics[u]='https://i.pravatar.cc/150?img='+((bombTestIdx*7)%70+1);
-   registerViewer(u);
-   selectViewer(u);
-   return u;
+   var list=rescueLikeList(true);
+   if(list.length)return list[0].user;
+   registerViewer('ayse');rescueLikeEntry('ayse');
+   renderLikeBoxes();attachBadgeFor('ayse');
+   return 'ayse';
   }
   setInterval(function(){
+   if(!hostUnlocked()){var box=$('ttLikeBoxes');if(box)box.classList.remove('show');return;}
    rescueAutoDismiss();
+   rescueLikeWatch();
    playerWatch();
    var doc=rescueDoc();
    if(!doc)return;
-   if(selectedViewer&&(!bombBusy||selectedViewer.countdown))attachBadge();
+   attachAllBadges();
    if(bombBusy)return;
    if(roseQueue.length){var rq=roseQueue.shift();viewerRose(rq.user,rq.count);return;}
-   if(selectedViewer&&selectedViewer.likes>=10){explodeViewer('like',selectedViewer.user,1,false);return;}
-   if(!selectedViewer&&Date.now()>=nextPickAt&&viewerPool().length)pickRandomViewer();
-   else if(selectedViewer&&Date.now()-selectedViewer.at>75000&&viewerPool().length>1){
-    bombInfo('🎯 Sıra değişiyor, yeni izleyici seçiliyor…',2600);
-    pickRandomViewer();
-   }
+   processLikeBombQueue();
   },900);
 
  function acards(){
@@ -1935,6 +2408,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   return true;
  }
  function buildCards(){
+  var cardsTitle=$('ttCardsTitle');if(cardsTitle)cardsTitle.textContent=(voteSource==='test'?'🧪 TEST · LE PAIN ne demek? Yoruma A, B, C, D yaz 👇':'Yoruma A, B, C, D veya şıkkın adını yaz 👇');
   var texts=(voteKind==='abcd'&&optionTexts.length===4)?optionTexts:
    Array.prototype.map.call(document.querySelectorAll('.ttOptText'),function(e){return e.value||'Şık'});
   var letters=['A','B','C','D'];
@@ -1982,10 +2456,10 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
  function catInPile(user){return catPileOwners().some(function(c){return c.user===user})}
  function catQueued(user){return catQueue.some(function(u){return u===user})}
  function catHost(){var info=playerInfo();var pic='';try{var prof=JSON.parse(localStorage.getItem('parleProfile')||'null');pic=(prof&&prof.photo)||localStorage.getItem('pt_photo')||''}catch(e){}return{name:info.name||'Yayıncı',pic:pic}}
- function catActive(){return isLive()||hostPanel||catQueue.length>0||catPileOwners().length>0}
- function catOwner(user){return{user:user,name:user,pic:pics[user]||''}}
+ function catActive(){return hostUnlocked()&&(isLive()||hostPanel||catQueue.length>0||catPileOwners().length>0)}
+  function catOwner(user){return{user:user,name:names[user]||user,pic:realPic(user)}}
  function catJoin(user,front,reason){
-  if(!user||user==='izleyici')return false;registerViewer(user);
+  if(!hostUnlocked()||!user||user==='izleyici')return false;registerViewer(user);
   if(catQueued(user)){log('🐱 @'+user+' zaten kedi sırasında');catSync();return true}
   if(catInPile(user)){log('🐱 @'+user+' zaten kutuda');catSync();return true}
   if(catQueue.length>=30){log('🐱 Kedi sırası dolu, @'+user+' bekliyor');return true}
@@ -2118,7 +2592,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
  }
  setInterval(catSync,700);
  window.__parleTtEvent=function(ev){
-  if(!ev||typeof ev!=='object')return;
+  if(!hostUnlocked()||!ev||typeof ev!=='object')return;
   var src=(ev.data&&typeof ev.data==='object')?ev.data:((ev.payload&&typeof ev.payload==='object')?ev.payload:((ev.event&&typeof ev.event==='object')?ev.event:ev));
   var type=String(ev.type||src.type||ev.event||src.event||'').toLowerCase().replace(/[\s_-]/g,'');
   var typeMap={chat:'chat',comment:'chat',message:'chat',gift:'gift',present:'gift',like:'like',likes:'like',follow:'follow',follower:'follow',subscribe:'follow',share:'share',shared:'share',join:'join',member:'join',enter:'join',roomuser:'join'};
@@ -2128,9 +2602,11 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
     type=(displayType.indexOf('share')>=0)?'share':((displayType.indexOf('follow')>=0)?'follow':'join');
    }
   if(!type)return;
-  var rawUser=src.user||ev.user||src.uniqueId||ev.uniqueId||src.username||ev.username||src.userUniqueId||src.unique_id||src.user_name||src.displayName||src.nickname||'izleyici';
+  var rawUser=src.uniqueId||ev.uniqueId||src.username||ev.username||src.userUniqueId||src.unique_id||src.user_name||src.user||ev.user||src.displayName||src.nickname||'izleyici';
   var userObj=(rawUser&&typeof rawUser==='object')?rawUser:{};
   var user=String(userObj.uniqueId||userObj.username||userObj.userUniqueId||userObj.unique_id||userObj.nickname||userObj.displayName||rawUser||'izleyici').trim().replace(/^@+/,'').replace(/\s+/g,'_').toLowerCase()||'izleyici';
+  var rawNick=src.nickname||ev.nickname||src.displayName||ev.displayName||userObj.nickname||userObj.displayName||'';
+  if(rawNick&&String(rawNick).trim()&&String(rawNick).trim().replace(/^@+/,'').toLowerCase()!==user)names[user]=String(rawNick).trim();
   function pickPic(v){
    if(!v)return '';
    if(typeof v==='string')return v;
@@ -2143,7 +2619,8 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   var pic=pickPic(src.avatar||src.profilePic||src.profilePicture||src.profilePictureUrl||src.profilePictureUrls||src.profile_picture_url||src.avatarUrl||src.avatar_url||src.avatarThumb||src.avatarMedium||src.picture||src.photo||src.image||src.img||src.pic
    ||ev.avatar||ev.profilePictureUrl||ev.profilePic||ev.avatarUrl
    ||userObj.profilePictureUrl||userObj.profilePictureUrls||userObj.profilePic||userObj.profilePicture||userObj.avatar||userObj.avatarUrl||userObj.avatar_url||userObj.avatarThumb||userObj.avatarMedium||'');
-  if(pic&&/^(https?:\/\/|data:image\/)/.test(String(pic))){pics[user]=String(pic);savePics();}
+  if(pic&&String(pic).indexOf('//')===0)pic='https:'+pic;
+  if(pic&&!isFakePic(pic)&&/^(https?:\/\/|data:image\/)/.test(String(pic))){pics[user]=String(pic);savePics();}
   function eventCount(){
    var raw=(src.count!==undefined?src.count:(src.likeCount!==undefined?src.likeCount:(src.like_count!==undefined?src.like_count:(src.repeatCount!==undefined?src.repeatCount:(src.repeat_count!==undefined?src.repeat_count:(src.giftCount!==undefined?src.giftCount:(src.gift_count!==undefined?src.gift_count:(src.comboCount!==undefined?src.comboCount:(src.amount!==undefined?src.amount:(ev.count!==undefined?ev.count:1))))))))));
    var n=parseInt(raw,10);
@@ -2237,17 +2714,28 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   }
  };
  var hostPanel=false;
- try{hostPanel=sessionStorage.getItem('parleHostPanel')==='1';}catch(e){}
- function setHostPanel(){hostPanel=true;try{sessionStorage.setItem('parleHostPanel','1');}catch(e){}}
+ function setHostPanel(){if(!hostUnlocked())return;hostPanel=true;}
  function refreshTtToggle(){
   var outer=['screenProfile','screenMenu','screenHoroscope'].some(function(id){var el=$(id);return el&&!el.classList.contains('hidden')&&el.style.display!=='none';});
   var inGame=['parleFrame','catFrame','rescueFrame'].some(function(id){var el=$(id);return el&&el.style.display==='block';});
-  var voteOverlay=$('ttCards').classList.contains('show')||$('ttBanner').classList.contains('show');
-  var show=(!outer&&inGame&&(isLive()||hostPanel||panel.classList.contains('open')))||(outer&&voteOverlay&&(isLive()||hostPanel));
+  var voteOverlay=$('ttCards').classList.contains('show')||$('ttBanner').classList.contains('show')||$('ttLockCountdown').classList.contains('show')||$('ttFirst').classList.contains('show');
+  var show=hostUnlocked()&&((!outer&&inGame&&(isLive()||hostPanel||panel.classList.contains('open')))||(outer&&voteOverlay&&(isLive()||hostPanel)));
   $('ttToggle').style.display=show?'':'none';
  }
- $('ttToggle').addEventListener('click',function(){setHostPanel();panel.classList.toggle('open');refreshTtToggle();});
- $('btnTikTokPanel').addEventListener('click',function(){setHostPanel();panel.classList.toggle('open');refreshTtToggle();});
+ window.__parleApplyHostGate=function(){
+  if(!hostUnlocked()){
+   hostPanel=false;panel.classList.remove('open');active=false;
+   try{clearAutoFlow(true);}catch(e){}
+   hideNextQuestion();hideLockCountdown();hideFirstWinners();hideAutoPill();
+   $('ttCards').classList.remove('show');$('ttBanner').classList.remove('show');
+   $('ttGift').classList.remove('show');$('ttLikeBoxes').classList.remove('show');
+   $('ttBombInfo').classList.remove('show');$('ttDamage').classList.remove('show');
+  }
+  applyLive();applyOptionLock();refreshTtToggle();
+  try{catSync();}catch(e){}
+ };
+ $('ttToggle').addEventListener('click',function(){if(!hostUnlocked())return;setHostPanel();panel.classList.toggle('open');refreshTtToggle();});
+ $('btnTikTokPanel').addEventListener('click',function(){if(!hostUnlocked())return;setHostPanel();panel.classList.toggle('open');refreshTtToggle();});
  $('ttClose').addEventListener('click',function(){panel.classList.remove('open');refreshTtToggle();});
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('open')){panel.classList.remove('open');refreshTtToggle();}});
  document.querySelectorAll('.ttCorrect').forEach(function(b){
@@ -2263,53 +2751,326 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   });
  });
  var lockTimers=[],lockBusy=false,lockDone=false,correctAt=0,lockStartedAt=0;
+ var autoFlowOn=true;try{autoFlowOn=localStorage.getItem('parleAutoFlow')!=='0'}catch(e){}
+ var autoFlowKey='',autoFlowHost='tr',autoFlowPhase='',autoFlowSeq=0,autoFlowTimers=[],nextQuestionBusyUntil=0;
  function clearCorrect(){correct=0;correctAt=0;document.querySelectorAll('.ttCorrect').forEach(function(x){x.classList.remove('sel')});}
- function clearLockTimers(){lockTimers.forEach(function(t){clearTimeout(t)});lockTimers=[];lockBusy=false;lockDone=false;}
- function lockLater(fn,ms){lockTimers.push(setTimeout(fn,ms));}
- function knowerRow(u,i){
-  var row=document.createElement('div');
-  row.className='ttKnower'+(i===0?' first':'');
-  var letter=document.createElement('span');
-  letter.className='ttLetter';
-  letter.textContent=(u.charAt(0)||'?').toUpperCase();
-  var img=document.createElement('img');
-  img.alt='';img.referrerPolicy='no-referrer';
-  img.onerror=function(){if(img.parentNode)img.parentNode.replaceChild(letter,img);};
-  img.src=pics[u]||('https://unavatar.io/tiktok/'+encodeURIComponent(u)+'?fallback=false');
-  row.appendChild(img);
-  var name=document.createElement('span');
-  name.textContent=(i+1)+'. @'+u+(i===0?' 🏆 ilk bildi':'');
-  row.appendChild(name);
-  return row;
+  function clearLockTimers(){clearAutoFlow(true);hideNextQuestion();lockTimers.forEach(function(t){clearTimeout(t)});lockTimers=[];lockBusy=false;lockDone=false;hideLockCountdown();hideFirstWinners();}
+ function lockOptionsRect(){
+  try{
+   var cardsEl=$('ttCards');
+   if(cardsEl&&cardsEl.classList.contains('show')){
+    var cr=cardsEl.getBoundingClientRect();
+    if(cr.width>0&&cr.height>0)return cr;
+   }
+   var cards=acards();
+   if(cards.length){
+    var frame=$('parleFrame'),fr=frame.getBoundingClientRect();
+    var doc=frame.contentDocument;
+    var iw=(doc&&doc.documentElement&&doc.documentElement.clientWidth)||frame.clientWidth||fr.width;
+    var ih=(doc&&doc.documentElement&&doc.documentElement.clientHeight)||frame.clientHeight||fr.height;
+    var sx=iw?fr.width/iw:1,sy=ih?fr.height/ih:1;
+    var left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    cards.forEach(function(c){
+     var r=c.getBoundingClientRect();
+     if(r.width<=0||r.height<=0)return;
+     left=Math.min(left,fr.left+r.left*sx);top=Math.min(top,fr.top+r.top*sy);
+     right=Math.max(right,fr.left+r.right*sx);bottom=Math.max(bottom,fr.top+r.bottom*sy);
+    });
+    if(isFinite(left)&&right>left&&bottom>top)return{left:left,top:top,right:right,bottom:bottom,width:right-left,height:bottom-top};
+   }
+  }catch(e){}
+  return null;
  }
+ function placeLockCountdown(){
+  var el=$('ttLockCountdown');
+  if(!el||!el.classList.contains('show'))return;
+  var r=lockOptionsRect();
+  if(r)el.style.width=Math.max(280,Math.min(620,Math.max(380,r.width),window.innerWidth-20))+'px';
+  var w=el.offsetWidth,h=el.offsetHeight;
+  var cx=r?(r.left+r.right)/2:window.innerWidth/2;
+  var top=r?r.top-14:window.innerHeight*.34;
+  cx=Math.max(w/2+8,Math.min(window.innerWidth-w/2-8,cx));
+  top=Math.max(h+8,Math.min(window.innerHeight-8,top));
+  el.style.left=cx+'px';el.style.top=top+'px';
+ }
+ function showLockCountdown(n){
+  if(!hostUnlocked())return;
+  var el=$('ttLockCountdown');if(!el)return;
+  $('ttBanner').classList.remove('show');
+  el.classList.add('show');
+  $('ttLockNum').textContent=n;
+  $('ttLockBarFill').style.width=(n*20)+'%';
+  Array.prototype.forEach.call(el.querySelectorAll('.ttLockDots i'),function(d,i){d.classList.toggle('on',i<n);});
+  var card=el.querySelector('.ttLockCard');
+  if(card){card.classList.remove('tick');void card.offsetWidth;card.classList.add('tick');}
+  placeLockCountdown();
+  if(window.requestAnimationFrame)requestAnimationFrame(placeLockCountdown);
+ }
+ function hideLockCountdown(){var el=$('ttLockCountdown');if(el)el.classList.remove('show');}
+ window.addEventListener('resize',placeLockCountdown);
+ function lockLater(fn,ms){lockTimers.push(setTimeout(fn,ms));}
+   function hideFirstWinners(){var el=$('ttFirst');if(el){el.classList.remove('show');el.innerHTML='';}}
+  function firstAvatar(u,cls){
+   var wrap=document.createElement('span');wrap.className='ttFirstAvatar '+cls;
+   var letter=document.createElement('span');letter.className='ttFirstLetter';
+   letter.textContent=(u.charAt(0)||'?').toLocaleUpperCase('tr-TR');
+   var src=realPic(u);
+   if(src){
+    var img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';
+    img.onerror=function(){if(img.parentNode)img.parentNode.replaceChild(letter,img);};
+    img.src=src;wrap.appendChild(img);
+   }else{wrap.appendChild(letter);}
+   return wrap;
+  }
+  function firstRank(i){return ['🥇 1.','🥈 2.','🥉 3.'][i]||((i+1)+'.');}
+  function correctLine(lockedText,lockedKind){
+   return (lockedKind==='word'?'✅ Doğru kelime: ':'✅ Doğru cevap: ')+lockedText;
+  }
+  function headlineCard(u,i,lockedText,lockedKind){
+   var card=document.createElement('div');card.className='ttFirstCard';
+   function add(cls,txt){var el=document.createElement('div');el.className=cls;el.textContent=txt;card.appendChild(el);return el;}
+   add('ttFirstKicker','🏆 İLK BİLENLER / LES PREMIERS 🏆');
+   add('ttFirstAnswer',correctLine(lockedText,lockedKind));
+   add('ttFirstRank ttFirstRank'+(i+1),firstRank(i));
+   card.appendChild(firstAvatar(u,'big'));
+   add('ttFirstUser','@'+u);
+   if(names[u])add('ttFirstNick',names[u]);
+   return card;
+  }
+  function firstSummaryCard(knowers,lockedText,lockedKind){
+   var card=document.createElement('div');card.className='ttFirstCard';
+   function add(cls,txt){var el=document.createElement('div');el.className=cls;el.textContent=txt;card.appendChild(el);return el;}
+   add('ttFirstKicker','🎉 TEBRİKLER / FÉLICITATIONS 🎉');
+   add('ttFirstTitle',knowers.length?'İLK BİLENLER':'Bu sefer bilen olmadı');
+   add('ttFirstAnswer',correctLine(lockedText,lockedKind));
+   knowers.slice(0,3).forEach(function(u,i){
+    var row=document.createElement('div');row.className='ttFirstRow';
+    var rank=document.createElement('div');rank.className='ttFirstRowRank ttFirstRank'+(i+1);rank.textContent=firstRank(i);row.appendChild(rank);
+    row.appendChild(firstAvatar(u,'small'));
+    var nameWrap=document.createElement('div');
+    var name=document.createElement('div');name.className='ttFirstRowName';name.textContent='@'+u;nameWrap.appendChild(name);
+    if(names[u]){var nick=document.createElement('span');nick.className='ttFirstRowNick';nick.textContent=names[u];nameWrap.appendChild(nick);}
+    row.appendChild(nameWrap);
+    card.appendChild(row);
+   });
+   if(knowers.length>3)add('ttFirstMore','ve '+(knowers.length-3)+' kişi daha doğru bildi 👏');
+   var pts=topPoints();
+   if(pts)add('ttFirstPoints','Genel puanlar: '+pts);
+   var cta=add('ttFirstCta','⚡ Siz de bu sıraya girmek için daha hızlı cevap verin!');
+   var fr=document.createElement('span');fr.className='ttFirstCtaFr';
+   fr.textContent='Répondez plus vite pour entrer dans ce classement !';
+   cta.appendChild(fr);
+   return card;
+  }
+  function showFirstWinners(knowers,lockedText,lockedKind){
+   if(!hostUnlocked())return;
+   var el=$('ttFirst');if(!el)return;
+   $('ttBanner').classList.remove('show');hideLockCountdown();
+   el.classList.add('show');
+   if(!knowers.length){
+    el.innerHTML='';el.appendChild(firstSummaryCard(knowers,lockedText,lockedKind));
+    lockLater(hideFirstWinners,6500);
+    return;
+   }
+   var at=0;
+   knowers.slice(0,3).forEach(function(u,i){
+    lockLater(function(){
+     el.innerHTML='';el.appendChild(headlineCard(u,i,lockedText,lockedKind));
+    },at);
+    at+=i===0?1700:1400;
+   });
+   lockLater(function(){
+    el.innerHTML='';el.appendChild(firstSummaryCard(knowers,lockedText,lockedKind));
+   },at);
+   lockLater(hideFirstWinners,at+9000);
+  }
  $('ttStart').addEventListener('click',function(){
+  if(!hostUnlocked())return;
   voteAuto=true;voteSuppressedKey='';
   if(!startVoteFromGame(true))startManualVote();
   panel.classList.remove('open');refreshTtToggle();
  });
- $('ttLock').addEventListener('click',function(){
-  if(lockBusy||lockDone)return;
+ // ===== OTOMATIK SORU AKISI: OKU -> 45 SN -> KILITLE -> CEVAP =====
+ // Turk acmissa: yonlendirme + siklar Turkce, soru Fransizca okunur.
+ // Fransiz acmissa tersi. Yayinci sadece yeni soruya gecer.
+ function setAutoPill(text){
+  var el=$('ttAutoFlow');if(!el)return;
+  el.textContent=(voteSource==='test'?'🧪 TEST · ':'')+text;
+  el.classList.add('show');
+ }
+ function hideAutoPill(){var el=$('ttAutoFlow');if(el)el.classList.remove('show');}
+ function clearAutoFlow(cancelSpeech){
+  autoFlowSeq++;
+  autoFlowTimers.forEach(function(x){clearTimeout(x)});autoFlowTimers=[];
+  autoFlowPhase='';autoFlowKey='';hideAutoPill();
+  if(cancelSpeech){try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}}
+ }
+ function autoLangs(info){
+  if(info.mode==='hikayeFr')return{host:'tr',prompt:'fr',answer:'tr'};
+  if(info.mode==='hikayeTr')return{host:'fr',prompt:'tr',answer:'fr'};
+  if(info.origin==='fr')return{host:'fr',prompt:'tr',answer:'fr'};
+  return{host:'tr',prompt:'fr',answer:'tr'};
+ }
+ function cleanSpeak(s){
+  return String(s||'').replace(/[\uD800-\uDFFF]/g,'').replace(/[•·|]/g,' ')
+   .replace(/\s+/g,' ').trim();
+ }
+ function buildAutoParts(info,kind,labels){
+  var langs=autoLangs(info),host=langs.host,parts=[],qt=info.qt||info.mode||'';
+  function add(text,lang,rate){
+   text=cleanSpeak(text);
+   if(text)parts.push({text:text,lang:(lang==='fr'?'fr-FR':'tr-TR'),rate:rate||1});
+  }
+  var intro,closing;
+  if(host==='tr'){
+   intro=(kind==='word')?'Yeni soru. Cümleyi tamamlayın.':
+    (qt==='dinle'||qt==='dinresim')?'Yeni soru. Dinleyin ve doğru cevabı bulun.':
+    (qt==='resim')?'Yeni soru. Doğru resmi bulun.':
+    (info.mode==='hikayeFr'||info.mode==='hikayeTr')?'Yeni hikaye sorusu. Dinleyin ve doğru devamı seçin.':
+    (kind==='screw')?'Yeni soru.':'Yeni soru. Bu ne demek?';
+   closing=(kind==='word')?'Eksik kelimeyi yoruma yazın.':
+    (kind==='screw')?'Doğru cevabın adını yoruma yazın.':
+    (qt==='resim'||qt==='dinresim')?'A, B, C veya D resmini yoruma yazın.':
+    'Cevabınızı yoruma A, B, C, D veya şıkkın adıyla yazın.';
+  }else{
+   intro=(kind==='word')?'Nouvelle question. Complétez la phrase.':
+    (qt==='dinle'||qt==='dinresim')?'Nouvelle question. Écoutez et trouvez la bonne réponse.':
+    (qt==='resim')?'Nouvelle question. Trouvez la bonne image.':
+    (info.mode==='hikayeFr'||info.mode==='hikayeTr')?'Nouvelle question d’histoire. Écoutez et choisissez la bonne suite.':
+    (kind==='screw')?'Nouvelle question.':'Nouvelle question. Que veut dire ?';
+   closing=(kind==='word')?'Écrivez le mot manquant dans les commentaires.':
+    (kind==='screw')?'Écrivez le nom de la bonne réponse dans les commentaires.':
+    (qt==='resim'||qt==='dinresim')?'Écrivez A, B, C ou D dans les commentaires.':
+    'Écrivez A, B, C, D ou le nom du choix dans les commentaires.';
+  }
+  add(intro,host,1);
+  if(kind==='word'){
+   add(String(info.blankSentence||'').replace(/_{2,}/g,' ... '),langs.prompt,.92);
+  }else{
+   var prompt=cleanSpeak(info.prompt||info.qWord||'');
+   if(prompt){
+    add(prompt,langs.prompt,.92);
+    if(qt==='dinle'||qt==='dinresim')add(prompt,langs.prompt,.9);
+   }
+  }
+  if(kind==='abcd'&&qt!=='resim'&&qt!=='dinresim'){
+   add(host==='tr'?'Şıklar.':'Les choix.',host,1);
+   (labels||[]).slice(0,4).forEach(function(label,i){
+    add(['A','B','C','D'][i]+'. '+String(label||'')+'.',langs.answer,.96);
+   });
+  }
+  add(closing,host,1);
+  return{parts:parts,host:host};
+ }
+ function autoVoice(lang){
+  try{
+   var vs=window.speechSynthesis.getVoices()||[],pre=lang.slice(0,2).toLowerCase(),best=null,bestScore=-1;
+   vs.forEach(function(v){
+    var vl=String(v.lang||'').toLowerCase().replace('_','-');
+    if(vl.indexOf(pre)!==0)return;
+    var score=(vl===lang.toLowerCase()?4:1),name=String(v.name||'').toLowerCase();
+    if(name.indexOf('google')>=0)score+=3;
+    if(name.indexOf('microsoft')>=0)score+=2;
+    if(name.indexOf('natural')>=0||name.indexOf('online')>=0)score+=2;
+    if(score>bestScore){bestScore=score;best=v;}
+   });
+   return best;
+  }catch(e){return null;}
+ }
+ function speakAutoParts(parts,seq,done){
+  var finished=false;
+  function finish(){
+   if(finished||seq!==autoFlowSeq)return;
+   finished=true;done();
+  }
+  if(!parts.length){autoFlowTimers.push(setTimeout(finish,500));return;}
+  var synth=null;
+  try{synth=window.speechSynthesis;}catch(e){}
+  if(!synth||typeof SpeechSynthesisUtterance==='undefined'){
+   log('⚠️ Bu tarayıcıda sesli okuma yok; 45 saniye yine de işleyecek');
+   autoFlowTimers.push(setTimeout(finish,700));return;
+  }
+  try{synth.cancel();}catch(e){}
+  var left=parts.length,started=Date.now(),chars=0;
+  parts.forEach(function(part){
+   chars+=part.text.length;
+   var u=new SpeechSynthesisUtterance(part.text);
+   u.lang=part.lang;u.rate=part.rate;u.pitch=1;u.volume=1;
+   var v=autoVoice(part.lang);if(v)u.voice=v;
+   u.onend=u.onerror=function(){left--;if(left<=0)finish();};
+   try{synth.speak(u);}catch(e){left--;if(left<=0)finish();}
+  });
+  function poll(){
+   if(finished||seq!==autoFlowSeq)return;
+   try{
+    if(Date.now()-started>1800&&!synth.speaking&&!synth.pending){finish();return;}
+   }catch(e){}
+   autoFlowTimers.push(setTimeout(poll,600));
+  }
+  autoFlowTimers.push(setTimeout(poll,900));
+  var watchdog=Math.max(9000,Math.min(60000,(chars/11+parts.length*1.4+5)*1000));
+  autoFlowTimers.push(setTimeout(finish,watchdog));
+ }
+ function startAutoWait(seq){
+  if(seq!==autoFlowSeq||autoFlowKey!==voteKey)return;
+  autoFlowPhase='waiting';
+  var deadline=Date.now()+45000,lastRemain=99;
+  log('⏳ Okuma bitti. Cevaplar 45 saniye içinde otomatik kilitlenecek');
+  function tick(){
+   if(seq!==autoFlowSeq||autoFlowKey!==voteKey)return;
+   var remain=Math.ceil((deadline-Date.now())/1000);
+   if(remain<=0){lockNow(true);return;}
+   if(remain!==lastRemain){
+    lastRemain=remain;
+    setAutoPill(autoFlowHost==='fr'
+     ?('⏳ Réponses verrouillées dans '+remain+' s · Écrivez dans les commentaires')
+     :('⏳ Cevaplar '+remain+' saniye içinde kilitlenecek · Yoruma yazın'));
+    if(remain<=3){try{beep(660,70);}catch(e){}}
+   }
+   autoFlowTimers.push(setTimeout(tick,250));
+  }
+  tick();
+ }
+ function scheduleAutoFlow(info,kind,labels,force){
+  if(!hostUnlocked())return false;
+  if(!force&&!autoFlowOn)return false;
+  if(lockBusy||lockDone||!active)return false;
+  var built=buildAutoParts(info||{},kind,labels||optionTexts);
+  clearAutoFlow(true);
+  autoFlowKey=voteKey;autoFlowHost=built.host;autoFlowPhase='reading';
+  var seq=autoFlowSeq;
+  setAutoPill(built.host==='fr'?'🔊 Lecture de la question et des choix...':'🔊 Soru ve şıklar okunuyor...');
+  log('🔊 Soru okunuyor; bitince 45 saniye, sonra otomatik kilit');
+  speakAutoParts(built.parts,seq,function(){startAutoWait(seq);});
+  return true;
+ }
+ function lockNow(fromAuto){
+  if(!hostUnlocked()||lockBusy||lockDone)return false;
   if(!correct&&voteSource==='game')startVoteFromGame(true);
   if(!correct){
    status.textContent='⚠️ Önce doğru cevabı seç (A, B, C veya D), sonra kilitle.';
    panel.classList.add('open');log('⚠️ Doğru cevap seçilmeden kilitlenemez');
-   return;
+   return false;
   }
-  active=false;panel.classList.remove('open');lockBusy=true;lockDone=true;lockStartedAt=Date.now();
+  var wasAuto=!!(autoFlowKey&&autoFlowKey===voteKey),host=autoFlowHost;
+  clearAutoFlow(true);
+  active=false;panel.classList.remove('open');refreshTtToggle();
+  lockBusy=true;lockDone=true;lockStartedAt=Date.now();
   var lockedCorrect=correct,lockedKind=voteKind;
   var lockedText=(lockedKind==='abcd'||lockedKind==='manual')
    ?(['','A','B','C','D'][lockedCorrect]+(optionTexts[lockedCorrect-1]?' · '+optionTexts[lockedCorrect-1]:''))
    :(voteCorrectText||optionTexts[lockedCorrect-1]||'');
   var knowers=voteOrder.filter(function(u){return voted[u]===lockedCorrect});
-  log('🔒 Kilitlendi, cevap 5 saniye içinde açılıyor');
-  $('ttBanner').classList.add('show');
-  [5,4,3,2,1].forEach(function(n,i){
+  log(fromAuto?'🔒 Süre doldu, cevaplar otomatik kilitlendi':'🔒 Kilitlendi, cevap 5 saniye içinde açılıyor');
+  showLockCountdown(5);
+  [4,3,2,1].forEach(function(n,i){
    lockLater(function(){
-    $('ttBannerBig').textContent='🔒 Cevaplar kilitlendi';
-    $('ttBannerSmall').textContent='Cevap açılıyor: '+n;
-   },i*1000);
+    showLockCountdown(n);
+    try{beep(n===1?980:740,95);}catch(e){}
+   },(i+1)*1000);
   });
   lockLater(function(){
+   hideLockCountdown();
    acards().forEach(function(c,i){
     c.classList.toggle('ttWinCard',i+1===lockedCorrect);
     c.classList.toggle('ttDimCard',i+1!==lockedCorrect);
@@ -2322,38 +3083,139 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
    knowers.forEach(function(u,i){points[u]=(points[u]||0)+10+(i===0?20:0);});
    savePoints();
    log('✅ Cevap açıldı. Bilenler: '+(knowers.join(', ')||'yok'));
-   if(!knowers.length){
-    $('ttBannerBig').textContent=(lockedKind==='word'?'✅ Doğru kelime: ':'✅ Doğru cevap: ')+lockedText;
-    $('ttBannerSmall').textContent='Bu sefer bilen olmadı, sıradaki soruda bol şans 🍀';
-    lockBusy=false;clearCorrect();
+   showFirstWinners(knowers,lockedText,lockedKind);
+   lockBusy=false;clearCorrect();
+   if(voteSource==='game')showNextQuestion(host);
+   if(wasAuto){
+    setAutoPill(host==='fr'?'✅ Réponse affichée. Appuie sur ➡️ Nouvelle question.':'✅ Cevap açıldı. ➡️ Yeni Soru düğmesine bas.');
+    autoFlowTimers.push(setTimeout(hideAutoPill,12000));
+   }
+  },5000);
+  return true;
+ }
+ // ===== SIK KILIDI + YENI SORU DUGMESI =====
+ // Otomatik akis veya canli mod acikken yayinci siklara dokunsa bile
+ // secim olmaz, sayfa ilerlemez. Gecis sadece cevap acildiktan sonra
+ // cikan ayri dugmeyle olur.
+ function optionLockWanted(){return hostUnlocked()&&!!(autoFlowOn||isLive());}
+ function applyOptionLock(){
+  try{
+   var doc=$('parleFrame').contentDocument;if(!doc||!doc.head)return;
+   var on=optionLockWanted()&&langVisible();
+   var st=doc.getElementById('ttOptionLockStyle');
+   if(!st){st=doc.createElement('style');st.id='ttOptionLockStyle';doc.head.appendChild(st);}
+   var css=on?'.acard,.picard,.target,.coopScrew,.letterTile,.cumleBtns button,.riskBtn,.jokerBtn{pointer-events:none!important;cursor:default!important}.acard:active,.picard:active,.target:active,.coopScrew:active,.letterTile:active{transform:none!important}':'';
+   if(st.textContent!==css)st.textContent=css;
+   if(doc.documentElement)doc.documentElement.setAttribute('data-tt-option-lock',on?'1':'0');
+   if(!doc.__ttOptionLockBound){
+    doc.__ttOptionLockBound=true;
+    var block=function(e){
+     try{
+      if(!doc.documentElement||doc.documentElement.getAttribute('data-tt-option-lock')!=='1')return;
+      var t=e.target;
+      if(t&&t.closest&&t.closest('.acard,.picard,.target,.coopScrew,.letterTile,.cumleBtns button,.riskBtn,.jokerBtn')){
+       e.preventDefault();e.stopPropagation();
+       if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+      }
+     }catch(err){}
+    };
+    ['pointerdown','touchstart','mousedown','click'].forEach(function(ev){doc.addEventListener(ev,block,true);});
+    doc.addEventListener('keydown',function(e){
+     if(e.key==='Enter'||e.key===' '||e.key==='Spacebar')block(e);
+    },true);
+   }
+  }catch(e){}
+ }
+ function showNextQuestion(host){
+  var b=$('ttNextQuestion');if(!b||Date.now()<nextQuestionBusyUntil)return;
+  b.textContent=(host==='fr'?'➡️ Nouvelle question':'➡️ Yeni Soru');
+  b.disabled=false;b.classList.add('show');
+ }
+ function hideNextQuestion(){
+  var b=$('ttNextQuestion');if(b)b.classList.remove('show');
+ }
+ function updateNextQuestion(info){
+  var b=$('ttNextQuestion');if(!b)return;
+  if(!hostUnlocked()||Date.now()<nextQuestionBusyUntil||!info||!langVisible()){b.classList.remove('show');return;}
+  var show=false;
+  if(info.screen==='scrInfo'&&(autoFlowOn||isLive()||voteAuto))show=true;
+  else if(info.screen==='scrGame'&&voteSource==='game'&&lockDone&&!lockBusy)show=true;
+  b.classList.toggle('show',show);
+  if(show)b.textContent=(info.origin==='fr'?'➡️ Nouvelle question':'➡️ Yeni Soru');
+ }
+ function goNextQuestion(){
+  if(!hostUnlocked()||Date.now()<nextQuestionBusyUntil)return;
+  var info=langVisible()?langInfo():null;
+  if(!info){hideNextQuestion();return;}
+  nextQuestionBusyUntil=Date.now()+2500;
+  var b=$('ttNextQuestion');if(b){b.disabled=true;b.classList.remove('show');}
+  hideAutoPill();hideLockCountdown();hideFirstWinners();
+  try{
+   var w=$('parleFrame').contentWindow;
+   var res=w.eval("(function(){try{if(typeof match==='undefined'||!match)return 'nomatch';if(curScreen==='scrInfo'){if(match.readyMe){forceNext();return 'force-info';}readyClick();return 'ready';}if(curScreen==='scrGame'){forceNext();return 'force-game';}return curScreen||'';}catch(e){return 'err:'+(e&&e.message)}})()");
+   log('➡️ Yeni soruya geçildi');
+   if(String(res).indexOf('err:')===0)log('⚠️ Geçiş hatası: '+res);
+  }catch(e){log('⚠️ Yeni soruya geçilemedi');}
+  setTimeout(function(){var bb=$('ttNextQuestion');if(bb)bb.disabled=false;},2600);
+ }
+ $('ttNextQuestion').addEventListener('click',goNextQuestion);
+ function paintAutoToggle(){
+  var b=$('ttAutoToggle');if(!b)return;
+  b.className='ttBtn '+(autoFlowOn?'ttGreen':'ttGray');
+  b.innerHTML=autoFlowOn
+   ?'🤖 Otomatik Soru Akışı: Açık<small>Şıklar kilitli; okur, okuma bitince 45 sn bekler, kilitler</small>'
+   :'🤖 Otomatik Soru Akışı: Kapalı<small>Açarsan soruyu okur, 45 sn sonra kendi kilitler</small>';
+ }
+ $('ttAutoToggle').addEventListener('click',function(){
+  if(!hostUnlocked())return;
+  autoFlowOn=!autoFlowOn;
+  try{localStorage.setItem('parleAutoFlow',autoFlowOn?'1':'0')}catch(e){}
+  paintAutoToggle();applyOptionLock();
+  if(!autoFlowOn){
+   clearAutoFlow(true);
+   log('🤖 Otomatik soru akışı kapatıldı. Kilidi elle basacaksın.');
+   return;
+  }
+  log('🤖 Otomatik soru akışı açık: oku + 45 sn + kilitle');
+  var info=langVisible()?langInfo():null;
+  if(active&&voteSource==='game'&&!lockDone&&info&&info.screen==='scrGame'&&!info.revealed&&info.myChoice===null){
+   if(scheduleAutoFlow(info,voteKind,optionTexts,false)){
+    panel.classList.remove('open');refreshTtToggle();
+   }
+  }
+ });
+ paintAutoToggle();
+ $('ttQuestionTest').addEventListener('click',function(){
+  if(!hostUnlocked())return;
+  voteAuto=true;voteSuppressedKey='';
+  var info=langVisible()?langInfo():null;
+  if(info&&info.screen==='scrGame'&&!info.revealed&&info.myChoice===null&&!(lockDone&&questionKey(info)===voteKey)){
+   var ready=(active&&voteSource==='game'&&questionKey(info)===voteKey)||startVoteFromGame(true);
+   if(ready&&active){
+    if(autoFlowKey!==voteKey)scheduleAutoFlow(info,voteKind,optionTexts,true);
+    panel.classList.remove('open');refreshTtToggle();
+    log('🧪 Test açık soruda başladı: okuma + 45 sn + kilit (sahte oy eklenmedi)');
     return;
    }
-   $('ttBannerBig').textContent='🎉 Bilenlere tebrikler!';
-   var small=$('ttBannerSmall');
-   small.textContent='';
-   var head=document.createElement('div');
-   head.textContent=(lockedKind==='word'?'✅ Doğru kelime: ':'✅ Doğru cevap: ')+lockedText;
-   small.appendChild(head);
-   var step=knowers.length>12?Math.max(180,Math.floor(6000/knowers.length)):650;
-   knowers.forEach(function(u,i){
-    lockLater(function(){
-     small.appendChild(knowerRow(u,i));
-     $('ttBanner').scrollTop=$('ttBanner').scrollHeight;
-     if(i===knowers.length-1){
-      lockLater(function(){
-       var tail=document.createElement('div');
-       tail.style.marginTop='10px';
-       tail.textContent='Puanlar: '+(topPoints()||'henüz yok');
-       small.appendChild(tail);
-       $('ttBanner').scrollTop=$('ttBanner').scrollHeight;
-       lockBusy=false;clearCorrect();
-      },step);
-     }
-    },step*(i+1));
-   });
-  },5000);
+  }
+  clearLockTimers();
+  voteKind='abcd';voteSource='test';voteKey='test-'+Date.now();voteHidden=false;
+  optionTexts=['Ekmek','Süt','Su','Kedi'];correct=1;correctAt=Date.now();voteCorrectText='Ekmek';
+  resetVotes(4);active=true;
+  $('ttBanner').classList.remove('show');
+  setCorrectButtons();buildCards();$('ttCards').classList.add('show');render();
+  panel.classList.remove('open');refreshTtToggle();
+  scheduleAutoFlow({mode:'normal',qt:'normal',origin:'tr',prompt:'Le pain',qWord:'LE PAIN',labels:optionTexts.slice()},'abcd',optionTexts,true);
+  [['test_ayse','A',2500],['test_mehmet','B',5000],['test_claire','A',7500],['test_hugo','A',10000]].forEach(function(x){
+   autoFlowTimers.push(setTimeout(function(){
+    if(active&&voteSource==='test')window.__parleTtEvent({type:'chat',user:x[0],text:x[1]});
+   },x[2]));
+  });
+  log('🧪 Soru akışı testi başladı: örnek soru okunuyor, sahte oylar gelecek, 45 sn sonra kilitlenecek');
  });
+ $('ttLock').addEventListener('click',function(){lockNow(false);});
  $('ttReset').addEventListener('click',function(){
+  if(!hostUnlocked())return;
   clearLockTimers();
   voteAuto=false;voteSuppressedKey=voteKey;voteHidden=false;
   resetVotes(Math.max(4,optionTexts.length));active=false;clearCorrect();setCorrectButtons();
@@ -2361,7 +3223,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
    c.classList.remove('ttWinCard','ttDimCard');
    var b=c.querySelector('.ttVoteBadge');if(b)b.remove();
   });
-  $('ttCards').classList.remove('show');$('ttBanner').classList.remove('show');
+  $('ttCards').classList.remove('show');$('ttBanner').classList.remove('show');hideLockCountdown();
   render();log('🧹 Sıfırlandı');
  });
  var testNames=['ayse','mehmet','claire','hugo','zeynep','lea','emre','sofia'],testIdx=0;
@@ -2379,7 +3241,6 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
    guard++;
    var u=names[catTestIdx%names.length]+(catTestIdx>=names.length?Math.floor(catTestIdx/names.length):'');
    catTestIdx++;
-   if(!pics[u])pics[u]='https://i.pravatar.cc/150?img='+((catTestIdx*9)%70+1);
    if(!catQueued(u)&&!catInPile(u)){catJoin(u,false,'test');added++}
   }
   panel.classList.remove('open');catSync();
@@ -2388,17 +3249,15 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   if(catTestWarn())return;
   var owners=catPileOwners();
   var u=owners.length?owners[0].user:(catQueue[0]||'ayse');
-  if(!pics[u])pics[u]='https://i.pravatar.cc/150?img=47';
   panel.classList.remove('open');
-  window.__parleTtEvent({type:'gift',user:u,gift:'Gül',count:1,avatar:pics[u]});
+  window.__parleTtEvent({type:'gift',user:u,gift:'Gül',count:1,avatar:realPic(u)});
  });
  $('ttCatTestLike').addEventListener('click',function(){
   if(catTestWarn())return;
   var owners=catPileOwners();
   var u=owners.length?owners[0].user:(catQueue[0]||'ayse');
-  if(!pics[u])pics[u]='https://i.pravatar.cc/150?img=47';
   panel.classList.remove('open');
-  window.__parleTtEvent({type:'like',user:u,count:20,avatar:pics[u]});
+  window.__parleTtEvent({type:'like',user:u,count:20,avatar:realPic(u)});
  });
  $('ttTestChat').addEventListener('click',function(){
   var u=testNames[testIdx%testNames.length]+(testIdx>=testNames.length?testIdx:'');testIdx++;
@@ -2406,7 +3265,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   if(active&&voteKind==='word')text=optionTexts[0];
   else if(active&&voteKind==='screw')text=optionTexts[Math.floor(Math.random()*optionTexts.length)];
   else if(active&&voteKind==='abcd'&&Math.random()<.5)text=optionTexts[Math.floor(Math.random()*4)];
-  window.__parleTtEvent({type:'chat',user:u,avatar:'https://i.pravatar.cc/100?img='+((testIdx%70)+1),text:text});
+  window.__parleTtEvent({type:'chat',user:u,text:text});
  });
  $('ttTestLike').addEventListener('click',function(){window.__parleTtEvent({type:'like',user:'test',count:100})});
  $('ttTestGift').addEventListener('click',function(){window.__parleTtEvent({type:'gift',user:'ayse',gift:'Gül',count:1})});
@@ -2419,25 +3278,35 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
  $('ttPickViewer').addEventListener('click',function(){
   if(bombBoardWarn())return;
   panel.classList.remove('open');
-  if(!viewerPool().length){
-   bombTestNames.forEach(function(u,i){
-    if(!pics[u])pics[u]='https://i.pravatar.cc/150?img='+(i*9+3);
-    registerViewer(u);
-   });
-  }
-  pickRandomViewer();
+  [['ayse',7],['mehmet',5],['claire',9],['hugo',3]].forEach(function(x){
+   window.__parleTtEvent({type:'like',user:x[0],count:x[1],avatar:realPic(x[0])});
+  });
+  log('❤️ Test: 4 beğenici kutusu açıldı');
  });
  $('ttTestBombLike').addEventListener('click',function(){
   if(bombBoardWarn())return;
   panel.classList.remove('open');
   var u=ensureTestViewer();
-  window.__parleTtEvent({type:'like',user:u,count:10});
+  window.__parleTtEvent({type:'like',user:u,count:10,avatar:realPic(u)});
  });
  $('ttTestBombRose').addEventListener('click',function(){
   if(bombBoardWarn())return;
   panel.classList.remove('open');
   var u=ensureTestViewer();
-  window.__parleTtEvent({type:'gift',user:u,gift:'Gül',count:1});
+  window.__parleTtEvent({type:'gift',user:u,gift:'Gül',count:1,avatar:realPic(u)});
+ });
+ $('ttLikeHeadline').addEventListener('click',function(){
+  if(!hostUnlocked())return;
+  panel.classList.remove('open');
+  if(!rescueLikeList(true).length){
+   [['ayse',23,3,2],['mehmet',17,7,1],['claire',9,9,0],['hugo',4,4,0]].forEach(function(x){
+    registerViewer(x[0]);
+    var e=rescueLikeEntry(x[0]);e.total=x[1];e.progress=x[2];e.bombs=x[3];
+   });
+   renderLikeBoxes();attachAllBadges();
+   log('🏆 Test manşeti: örnek beğeni sayıları');
+  }
+  showRescueLikeHeadline('won',true);
  });
  var wsUser='',wsManualClose=false,wsAttempts=0,wsReconnectTimer=null,wsStatusTimer=null,wsConnected=false;
  function setConnectBtn(){
@@ -2445,6 +3314,7 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
   $('ttConnect').innerHTML=open?'⏹️ Bağlantıyı Kapat<small>@'+wsUser+' · tekrar basarsan kapanır</small>':'🔌 Yayına Bağlan<small>Önce bilgisayarında BASLAT açık olmalı</small>';
  }
  function connectTikTok(user,isRetry){
+  if(!hostUnlocked())return;
   wsUser=user;wsManualClose=false;
   clearTimeout(wsReconnectTimer);clearTimeout(wsStatusTimer);
   try{if(ws){ws.onclose=null;ws.onerror=null;ws.close();}}catch(e){}
@@ -2520,9 +3390,12 @@ body.live-mode #screenMenu .smallBtn{font-size:11.5px!important;padding:9px 5px!
  });
  setInterval(refreshTtToggle,500);
  setInterval(voteWatch,600);
- refreshTtToggle();
- render();
-})();
+  refreshTtToggle();
+  log('🏆 İlk bilenler manşeti hazır: 1. 2. 3. tek tek, sahte resim yok');
+  log('❤️ Kurtarma beğeni kutuları hazır: herkesin kutusu, oyun sonu 1. 2. 3. manşet');
+ log(autoFlowOn?'🤖 Otomatik soru akışı hazır: şıklar kilitli, soru açılınca okur, 45 sn sonra kilitler. Test panelde 🧪':'🤖 Otomatik soru akışı kapalı. Panelden açabilir veya 🧪 test edebilirsin.');
+  render();
+ })();
 </script>
 </body>
 </html>
